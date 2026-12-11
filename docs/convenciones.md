@@ -81,8 +81,8 @@ Módulos: `auth`, `usuarios`, `catalogos`, `planes` (incluye paradas y fotos), `
 5. Los permisos («solo el autor puede editar») se comprueban **en el caso de uso**, no en el frontend.
 6. Base de datos **solo con migraciones** (`synchronize: false` siempre). Una migración por cambio de esquema; **nunca** se edita una migración que ya está en `develop`: se crea otra. Las entidades van en archivos `*.entity.ts` dentro de `infrastructure/persistence` (TypeORM las busca por ese nombre) y, tras `migration:run`, `migration:generate` debe decir «No changes».
 7. Las variables de entorno se leen con `ConfigService` y se validan al arrancar: cada variable nueva se declara en `src/shared/config/env.validation.ts`. Ningún valor secreto queda escrito en el código.
-9. Los scripts que también deben correr en producción (semilla, crear admin) viven en `src/seed/` y se ejecutan compilados (`node dist/seed/...`): la imagen de producción no tiene TypeScript.
 8. Tests: los casos de uso y las reglas de dominio tienen tests unitarios con Jest, usando puertos falsos (mocks). Archivo junto al código: `crear-plan.use-case.spec.ts`.
+9. Los scripts que también deben correr en producción (semilla, crear admin) viven en `src/seed/` y se ejecutan compilados (`node dist/seed/...`): la imagen de producción no tiene TypeScript.
 
 ## 5. Frontend React
 
