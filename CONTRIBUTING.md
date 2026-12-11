@@ -78,7 +78,7 @@ Un commit = un cambio con sentido. Nada de `"cambios"`, `"avance"` ni `"asdf"`.
 
 ### Revisión
 - **Axel revisa y aprueba todos los PR.** GitHub se lo pide automáticamente (archivo `.github/CODEOWNERS`). Los demás pueden comentar y sugerir cambios en cualquier PR: es bienvenido y suma como evidencia de colaboración.
-- Axel responde en máximo **24 h** (48 h en vacaciones). Si no puede, avisa en el grupo.
+- Axel responde en máximo **24 h** (48 h en vacaciones, del 18 de diciembre al 3 de enero). Si no puede, avisa en el grupo.
 - Se revisa contra la lista de chequeo de la plantilla y los criterios del issue. Los cambios se piden con respeto y explicando el porqué.
 - **Los PR de Axel**: GitHub no permite aprobar un PR propio. Axel pide a otro integrante que lo revise y deje sus comentarios; como administrador, puede fusionarlo con la opción «Merge without waiting for requirements». Úsala solo para sus propios PR, nunca para saltarse un CI en rojo.
 
