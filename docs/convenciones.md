@@ -10,7 +10,7 @@
 | Node.js | **24 LTS** (fijada en `.nvmrc`) |
 | Gestor de paquetes | **npm** (nunca yarn ni pnpm). El `package-lock.json` **se sube** al repo |
 | .NET SDK | **10** (fijado en `ranking/global.json`) |
-| PostgreSQL | **17** (Docker en local, Neon en la nube) |
+| PostgreSQL | **17** (Docker en local y en la nube) |
 | Editor | VS Code con ESLint, Prettier y EditorConfig (para C#, la extensión C# Dev Kit) |
 
 - Antes de instalar una librería nueva, pregunta en el issue. **No se agregan librerías de componentes de UI** (MUI, Chakra, Bootstrap…): todo se hace con Tailwind. Íconos: `lucide-react`.
@@ -102,7 +102,7 @@ frontend/src/
 
 **Reglas que no se rompen:**
 1. **Ningún componente llama a la API directamente**: siempre a través de un hook de `features/*/api` que usa `shared/lib/http.ts`.
-2. La URL de la API es siempre relativa: `/api/...`. En local la redirige el proxy de Vite; en producción, el `vercel.json`.
+2. La URL de la API es siempre relativa: `/api/...`. En local la redirige el proxy de Vite; en producción, Caddy (mismo dominio).
 3. **Todo texto visible usa `t('clave')` desde el primer día**, aunque solo exista `es.json`. Claves por pantalla: `feed.titulo`, `plan.costo`. Así, el inglés es solo agregar `en.json`.
 4. **Colores solo con los tokens semánticos** definidos en el tema (`bg-surface`, `text-content`, `bg-primary`…), nunca con colores sueltos (`bg-[#0d4d5c]`, `text-gray-700`). Así el modo oscuro es solo cambiar variables CSS.
 5. Tamaños en `rem` (las clases por defecto de Tailwind). Nada de `px` fijos en textos: el modo adulto mayor agranda la fuente base.
@@ -138,6 +138,8 @@ Cada proyecto tiene su `.env.example` con **todas** las variables y valores de e
 | backend | `PORT`, `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL`, `RANKING_URL`, `RANKING_API_KEY`, `RANKING_MODE` (`http`\|`local`), `REPUTACION_MODE`, `IA_PROVIDER` (`fake`\|`real`), `IA_API_KEY`, `IA_BASE_URL`, `IA_MODEL`, `CLOUDINARY_URL` |
 | ranking | `RANKING_API_KEY`, `ASPNETCORE_URLS` |
 | frontend | ninguna obligatoria (la API va por `/api`) |
+
+En la nube, los valores reales viven solo en el `.env` del servidor de Lightsail y en los *secrets* de GitHub; nunca en el repo.
 
 Si agregas una variable, la agregas también al `.env.example` en el mismo PR y avisas en el grupo.
 

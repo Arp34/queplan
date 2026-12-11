@@ -65,7 +65,7 @@ Closes #
 
 ## 🚀 Impacto al desplegar
 - [ ] Ninguno
-- [ ] Requiere variables de entorno nuevas en Render o Vercel: <!-- cuáles -->
+- [ ] Requiere variables de entorno nuevas en el servidor (`.env` de Lightsail) o en los secrets de GitHub: <!-- cuáles -->
 - [ ] Incluye migración de base de datos
 - [ ] Cambia el contrato entre NestJS y C#
 

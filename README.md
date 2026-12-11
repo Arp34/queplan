@@ -17,14 +17,17 @@ Proyecto integrador **CodeUp Riwi · Beyond Limits 2026 · Ruta Avanzada**.
 ## Arquitectura
 
 ```
-Navegador ──► Vercel (React SPA)
-                 │  /api/* (proxy, mismo dominio)
+Navegador ──► AWS Lightsail · una instancia con Docker Compose
+                 │
                  ▼
-            Render: NestJS (Clean Architecture) ──► Neon: PostgreSQL
-                 │            │                 └► Cloudinary: fotos
+            Caddy (HTTPS) ── sirve la SPA de React
+                 │  /api/* (mismo dominio)
+                 ▼
+            NestJS (Clean Architecture) ──► PostgreSQL (contenedor)
+                 │            │             └► Cloudinary: fotos
                  │            └──► Proveedor de IA (solo frase → filtros)
-                 ▼  REST + X-Api-Key
-            Render: ASP.NET Core (ranking y reputación, sin estado)
+                 ▼  REST + X-Api-Key (red interna)
+            ASP.NET Core (ranking y reputación, sin estado)
 ```
 
 - **NestJS** es el único dueño de la base de datos y orquesta todo.
@@ -40,7 +43,7 @@ Más detalle en [docs/decisiones.md](docs/decisiones.md).
 | Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Hook Form, Zod, react-i18next |
 | Backend | NestJS, TypeORM, PostgreSQL, JWT, class-validator, Swagger, Jest |
 | Servicio de cálculo | ASP.NET Core (.NET 10), xUnit |
-| Infraestructura | Docker, GitHub Actions, Vercel, Render, Neon, Cloudinary |
+| Infraestructura | Docker Compose, Caddy, AWS Lightsail, GitHub Actions, GHCR, Cloudinary |
 
 ## Estructura del repositorio
 
