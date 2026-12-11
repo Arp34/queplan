@@ -1,2 +1,3 @@
-# GitHub pide la revisión a esta persona automáticamente. Cualquier integrante puede aprobar.
+# Axel (Arp34) es el revisor obligatorio de todo el repo.
+# Las ramas protegidas exigen su aprobación para fusionar ("Require review from Code Owners").
 *    @Arp34

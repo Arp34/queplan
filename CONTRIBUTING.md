@@ -72,14 +72,18 @@ Un commit = un cambio con sentido. Nada de `"cambios"`, `"avance"` ni `"asdf"`.
 
 - **Título** con el mismo formato que los commits. **Descripción**: completa la plantilla y pon `Closes #N` para que el issue se cierre solo al fusionar.
 - Antes de abrirlo: lint y tests pasan en local, y tu rama tiene lo último de `develop`.
-- Necesita **1 aprobación** de otro integrante y el CI en verde (cuando exista). Los comentarios del revisor se resuelven antes de fusionar.
+- Para fusionar hace falta: **la aprobación de Axel** (revisor del proyecto), los tres checks del CI en verde (`backend`, `frontend`, `ranking`) y todos los comentarios resueltos. GitHub bloquea el botón de fusionar si falta algo.
 - Se fusiona con **«Create a merge commit»** (es la única opción activa: conserva tus commits y la historia de ramas como evidencia).
 - La rama se borra sola al fusionar.
 
-### Revisar un PR
-- Responde en máximo **24 h** (48 h en vacaciones). Si no puedes, avisa para que otro lo tome.
-- Revisa contra la lista de la plantilla y contra los criterios del issue. Pide cambios con respeto y explicando el porqué.
-- Cualquier integrante puede aprobar un PR, menos su propio autor. GitHub le pide la revisión a Axel automáticamente, pero si otro la hace antes, vale igual.
+### Revisión
+- **Axel revisa y aprueba todos los PR.** GitHub se lo pide automáticamente (archivo `.github/CODEOWNERS`). Los demás pueden comentar y sugerir cambios en cualquier PR: es bienvenido y suma como evidencia de colaboración.
+- Axel responde en máximo **24 h** (48 h en vacaciones). Si no puede, avisa en el grupo.
+- Se revisa contra la lista de chequeo de la plantilla y los criterios del issue. Los cambios se piden con respeto y explicando el porqué.
+- **Los PR de Axel**: GitHub no permite aprobar un PR propio. Axel pide a otro integrante que lo revise y deje sus comentarios; como administrador, puede fusionarlo con la opción «Merge without waiting for requirements». Úsala solo para sus propios PR, nunca para saltarse un CI en rojo.
+
+### Si te piden cambios
+Corrige en la misma rama, haz commit y `push`: el PR se actualiza solo. Responde cada comentario («listo» o tu explicación) y pide de nuevo la revisión con el botón 🔄. Si alguien sube cambios después de una aprobación, la aprobación se pierde y hay que volver a pedirla.
 
 ## 6. Uso de IA (obligatorio documentarlo)
 
