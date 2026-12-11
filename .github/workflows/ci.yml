@@ -1,0 +1,132 @@
+# Integración continua de QuéPlan.
+# Revisa cada PR hacia develop o main. Los nombres de los jobs (backend, frontend, ranking)
+# son los checks obligatorios de las ramas protegidas: no los cambies sin avisar.
+# Mientras un proyecto no exista todavía, su job pasa en verde sin hacer nada
+# (la comprobación corre desde la raíz porque la carpeta puede no existir aún).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Existe el proyecto?
+        id: proyecto
+        working-directory: .
+        run: |
+          if [ -f backend/package.json ]; then echo "existe=true" >> "$GITHUB_OUTPUT"; else echo "existe=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay backend: se omite."; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.proyecto.outputs.existe == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm run lint
+
+      - name: Tests
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm test
+
+      - name: Build
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm run build
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Existe el proyecto?
+        id: proyecto
+        working-directory: .
+        run: |
+          if [ -f frontend/package.json ]; then echo "existe=true" >> "$GITHUB_OUTPUT"; else echo "existe=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay frontend: se omite."; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.proyecto.outputs.existe == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm run lint
+
+      - name: Tests
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm test
+
+      - name: Build
+        if: steps.proyecto.outputs.existe == 'true'
+        run: npm run build
+
+  ranking:
+    name: ranking
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ranking
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Existe el proyecto?
+        id: proyecto
+        working-directory: .
+        run: |
+          if ls ranking/*.sln >/dev/null 2>&1 || ls ranking/*.slnx >/dev/null 2>&1; then echo "existe=true" >> "$GITHUB_OUTPUT"; else echo "existe=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay servicio C#: se omite."; fi
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.proyecto.outputs.existe == 'true'
+        with:
+          global-json-file: ranking/global.json
+
+      - name: Restaurar
+        if: steps.proyecto.outputs.existe == 'true'
+        run: dotnet restore
+
+      - name: Compilar
+        if: steps.proyecto.outputs.existe == 'true'
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Tests
+        if: steps.proyecto.outputs.existe == 'true'
+        run: dotnet test --no-build --configuration Release
