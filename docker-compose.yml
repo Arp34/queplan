@@ -1,0 +1,32 @@
+# Entorno local de QuéPlan.
+# Uso: copiar .env.example a .env y ejecutar `docker compose up`.
+# Cada servicio nuevo se agrega aquí en su propio issue (#2 backend, #8 ranking, #10 frontend).
+
+name: queplan
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: queplan-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - queplan-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # backend:   → lo agrega el issue #2 (NestJS, puerto 3000, depends_on db con condition: service_healthy)
+  # ranking:   → lo agrega el issue #8 (ASP.NET Core, puerto 8080)
+  # frontend:  → lo agrega el issue #10 (Vite, puerto 5173)
+
+volumes:
+  queplan-db-data:
