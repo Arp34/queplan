@@ -108,6 +108,8 @@ puntaje  = redondear(bayes + novedad, 4)
 ```
 
 - `R` = promedio de calificaciones del plan; `v` = número de calificaciones del plan.
+- `diasDesdePublicacion` = (`ahora` − `publicadoEn`) en días **con decimales** (horas / 24). `ahora` lo envía NestJS en la petición para que el cálculo sea reproducible en los tests.
+- Se redondea solo el resultado final (`bayes` y `novedad` se suman sin redondear).
 - `m` = **5** (votos de confianza); `C` = promedio de **todas** las calificaciones de la plataforma (3.5 si todavía no hay ninguna).
 - Un plan sin calificaciones tiene `bayes = C`.
 - Por qué: con esta fórmula, un plan con un solo voto de 5 no supera a uno con 40 votos de 4,6, y un plan nuevo tiene una ventaja pequeña durante sus primeras dos semanas.
@@ -118,11 +120,13 @@ puntaje  = redondear(bayes + novedad, 4)
 
 ## 8. Reputación y niveles (lo calcula el servicio C#)
 
-Datos de cada usuario:
+Datos de cada usuario que NestJS envía a C#:
 - `planesPublicados`: sus planes en estado `publicado`.
 - `calificacionesDadas`: calificaciones que ha hecho a planes de otros.
-- `promedioAjustado`: la fórmula `bayes` de la sección 7 aplicada a **todas** las calificaciones recibidas en sus planes (`m = 5`, mismo `C`).
+- `promedioRecibido` y `votosRecibidos`: promedio y cantidad de **todas** las calificaciones recibidas en sus planes.
 - `reportesConfirmados30d`: reportes confirmados contra su contenido en los últimos 30 días.
+
+C# calcula `promedioAjustado` con la fórmula `bayes` de la sección 7 (`m = 5`, mismo `C`) usando `promedioRecibido` y `votosRecibidos`.
 
 Los niveles se evalúan **de arriba hacia abajo** y se asigna el primero que se cumpla:
 
@@ -133,7 +137,13 @@ Los niveles se evalúan **de arriba hacia abajo** y se asigna el primero que se 
 | Explorador activo (`explorador-activo`) | planes ≥ 3 y calificacionesDadas ≥ 5 |
 | Nuevo explorador (`nuevo-explorador`) | al registrarse (sin requisitos) |
 
-- C# devuelve el nivel actual, el siguiente nivel y lo que falta para alcanzarlo, por ejemplo `["Publicar 2 planes más"]`.
+- C# devuelve el nivel actual, el siguiente nivel (`null` si ya es Referente) y lo que falta para el siguiente, con **exactamente** estos textos:
+  - `Publicar {n} plan(es) más`
+  - `Dar {n} calificación(es) más`
+  - `Subir tu promedio ajustado a {objetivo} (actual {actual})`, con 2 decimales y punto decimal, por ejemplo `Subir tu promedio ajustado a 4.00 (actual 3.87)`
+  - `No tener reportes confirmados en los últimos 30 días`
+
+  Solo se listan los requisitos del **siguiente** nivel que aún no se cumplen, en el orden de arriba.
 - El nivel se **guarda** en `usuarios.nivel` y se recalcula cuando el usuario publica u oculta un plan, da una calificación, recibe una calificación o recibe un reporte confirmado.
 - La insignia que se ve en las tarjetas del feed es ese nivel guardado (así no se llama a C# por cada tarjeta).
 
@@ -159,6 +169,28 @@ Los niveles se evalúan **de arriba hacia abajo** y se asigna el primero que se 
 - Fotos: Wikimedia Commons, Unsplash, Pexels o fotos propias, siempre con `credito` y `licencia`.
 - El script es idempotente: ejecutarlo dos veces no duplica nada.
 
-## 11. Fuera del alcance del MVP
+## 11. Casos de referencia (los tests de C# y del adaptador local deben dar lo mismo)
+
+Con `m = 5`, `C = 4.0` y `ahora = 2026-12-20T12:00:00Z`:
+
+| Plan | R | v | Días desde publicación | bayes | novedad | puntaje |
+|---|---|---|---|---|---|---|
+| A | 5 | 1 | 30 | 4.1667 | 0 | **4.1667** |
+| B | 4.6 | 40 | 30 | 4.5333 | 0 | **4.5333** |
+| C | — | 0 | 0 | 4.0 | 0.5 | **4.5** |
+| D | 3 | 10 | 7 | 3.3333 | 0.25 | **3.5833** |
+| E | 4 | 2 | 20 | 4.0 | 0 | **4.0** |
+
+Orden esperado del feed: B, C, A, E, D. Por eso un plan con un solo voto de 5 (A) queda por debajo de uno con 40 votos de 4,6 (B).
+
+| Usuario | planes | calif. dadas | promedio / votos recibidos | reportes 30d | promedioAjustado | nivel | siguiente | faltantes |
+|---|---|---|---|---|---|---|---|---|
+| U1 | 2 | 10 | 5 / 3 | 0 | 4.375 | `nuevo-explorador` | `explorador-activo` | `Publicar 1 plan(es) más` |
+| U2 | 3 | 5 | 3.8 / 10 | 0 | 3.8667 | `explorador-activo` | `guia-local` | `Publicar 5 plan(es) más`, `Subir tu promedio ajustado a 4.00 (actual 3.87)` |
+| U3 | 8 | 0 | 4.5 / 20 | 0 | 4.4 | `guia-local` | `referente` | `Publicar 7 plan(es) más` |
+| U4 | 20 | 3 | 4.8 / 50 | 1 | 4.7273 | `guia-local` | `referente` | `No tener reportes confirmados en los últimos 30 días` |
+| U5 | 0 | 0 | — / 0 | 0 | 4.0 | `nuevo-explorador` | `explorador-activo` | `Publicar 3 plan(es) más`, `Dar 5 calificación(es) más` |
+
+## 12. Fuera del alcance del MVP
 Mapas interactivos, chat, notificaciones, seguir usuarios, favoritos, valorar perfiles, horarios y fechas de eventos, pagos, app móvil nativa, traducir el contenido que escriben los usuarios (solo se traduce la interfaz), recuperar contraseña y verificar correo.
 Si algo de esta lista parece necesario, se propone en la daily: **no se programa por iniciativa propia**.
