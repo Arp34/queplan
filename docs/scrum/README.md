@@ -32,7 +32,7 @@ Entrega: 10 de enero de 2027. Congelamiento de código: 9 de enero a las 6:00 p.
 |---|---|---|---|
 | Sprint planning | Primer día del sprint | 45 min | Acta en `actas/` |
 | Daily | Días de clase, al iniciar la jornada | 15 min | Acta corta en `actas/` |
-| Daily asíncrona (vacaciones) | Lunes, miércoles y viernes antes de las 9:00 p. m. | — | Comentario en el issue «Daily del sprint 2» |
+| Daily asíncrona (vacaciones) | Lunes y viernes antes de las 9:00 p. m. | — | Comentario en el issue «Daily del sprint 2» |
 | Sprint review + retrospectiva | Último día del sprint | 45 min | Acta en `actas/` |
 
 En la daily cada uno responde tres preguntas: qué hice, qué haré y qué me bloquea.
