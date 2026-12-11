@@ -1,5 +1,2 @@
-# Quién revisa cada parte (GitHub le pide la revisión automáticamente)
-*                       @Arp34
-/frontend/              @jgmez9 @Arp34
-/ranking/               @loboalfa2016 @eider0506
-/docs/contrato-csharp.yaml @Arp34 @loboalfa2016 @eider0506
+# GitHub pide la revisión a esta persona automáticamente. Cualquier integrante puede aprobar.
+*    @Arp34

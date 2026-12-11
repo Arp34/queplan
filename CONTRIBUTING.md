@@ -79,7 +79,7 @@ Un commit = un cambio con sentido. Nada de `"cambios"`, `"avance"` ni `"asdf"`.
 ### Revisar un PR
 - Responde en máximo **24 h** (48 h en vacaciones). Si no puedes, avisa para que otro lo tome.
 - Revisa contra la lista de la plantilla y contra los criterios del issue. Pide cambios con respeto y explicando el porqué.
-- **Backend**: revisa Axel (y Luis revisa los de Axel). **Frontend**: revisa Juan (y Axel revisa los de Juan). **C#**: revisan Emanuel y Eider entre ellos. **Docs**: cualquiera.
+- Cualquier integrante puede aprobar un PR, menos su propio autor. GitHub le pide la revisión a Axel automáticamente, pero si otro la hace antes, vale igual.
 
 ## 6. Uso de IA (obligatorio documentarlo)
 

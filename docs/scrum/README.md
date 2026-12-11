@@ -7,7 +7,7 @@ El enunciado exige evidencia real de Scrum: backlog, sprints, tablero actualizad
 | Rol | Quién | Qué hace |
 |---|---|---|
 | Scrum Master / líder técnico | Axel | Facilita las ceremonias, quita bloqueos, cuida el tablero y las fechas |
-| Product Owner | Luis | Prioriza el backlog, escribe y valida los criterios de aceptación, decide qué entra al MVP |
+| Product Owner | Juan | Prioriza el backlog, escribe y valida los criterios de aceptación, decide qué entra al MVP |
 | Equipo de desarrollo | Todos | Construyen, prueban, revisan PR y documentan su parte |
 
 Los roles no son silos: todos deben poder explicar el producto completo en la sustentación.

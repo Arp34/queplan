@@ -81,8 +81,8 @@ docker compose up
 | Integrante | Rol | GitHub |
 |---|---|---|
 | Axel | Scrum Master · Backend (NestJS) · DevOps | [@Arp34](https://github.com/Arp34) |
-| Luis | Product Owner · Backend (NestJS) | [luismasuarezsevilla-bit](https://github.com/luismasuarezsevilla-bit) |
-| Juan Gómez | Frontend (React) | [jgmez9](https://github.com/jgmez9) |
+| Luis | Backend (NestJS) | [luismasuarezsevilla-bit](https://github.com/luismasuarezsevilla-bit) |
+| Juan Gómez | Product Owner · Frontend (React) | [jgmez9](https://github.com/jgmez9) |
 | Sebastián Maza | Búsqueda IA · Diseño · QA y documentación | [mazsebastian01](https://github.com/mazsebastian01) |
 | Emanuel | Servicio C# (ranking) · Frontend | [loboalfa2016](https://github.com/loboalfa2016) |
 | Eider | Servicio C# (reputación) · Frontend | [eider0506](https://github.com/eider0506) |
