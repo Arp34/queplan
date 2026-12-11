@@ -79,9 +79,10 @@ Módulos: `auth`, `usuarios`, `catalogos`, `planes` (incluye paradas y fotos), `
 3. Un módulo no usa el repositorio de otro módulo: si necesita datos, usa el puerto o el caso de uso que ese módulo exporta.
 4. Toda entrada se valida con DTO y `class-validator`. `ValidationPipe` global con `whitelist: true` y `forbidNonWhitelisted: true`.
 5. Los permisos («solo el autor puede editar») se comprueban **en el caso de uso**, no en el frontend.
-6. Base de datos **solo con migraciones** (`synchronize: false` siempre). Una migración por cambio de esquema; **nunca** se edita una migración que ya está en `develop`: se crea otra.
-7. Las variables de entorno se leen con `ConfigService` y se validan al arrancar. Ningún valor secreto queda escrito en el código.
+6. Base de datos **solo con migraciones** (`synchronize: false` siempre). Una migración por cambio de esquema; **nunca** se edita una migración que ya está en `develop`: se crea otra. Las entidades van en archivos `*.entity.ts` dentro de `infrastructure/persistence` (TypeORM las busca por ese nombre) y, tras `migration:run`, `migration:generate` debe decir «No changes».
+7. Las variables de entorno se leen con `ConfigService` y se validan al arrancar: cada variable nueva se declara en `src/shared/config/env.validation.ts`. Ningún valor secreto queda escrito en el código.
 8. Tests: los casos de uso y las reglas de dominio tienen tests unitarios con Jest, usando puertos falsos (mocks). Archivo junto al código: `crear-plan.use-case.spec.ts`.
+9. Los scripts que también deben correr en producción (semilla, crear admin) viven en `src/seed/` y se ejecutan compilados (`node dist/seed/...`): la imagen de producción no tiene TypeScript.
 
 ## 5. Frontend React
 
@@ -136,7 +137,7 @@ Cada proyecto tiene su `.env.example` con **todas** las variables y valores de e
 
 | Proyecto | Variables |
 |---|---|
-| backend | `PORT`, `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL`, `RANKING_URL`, `RANKING_API_KEY`, `RANKING_MODE` (`http`\|`local`), `REPUTACION_MODE`, `IA_PROVIDER` (`fake`\|`real`), `IA_API_KEY`, `IA_BASE_URL`, `IA_MODEL`, `CLOUDINARY_URL` |
+| backend | `NODE_ENV`, `PORT`, `DATABASE_URL`, `FRONTEND_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RANKING_URL`, `RANKING_API_KEY`, `RANKING_MODE` (`http`\|`local`, aplica a ranking y reputación), `IA_PROVIDER` (`fake`\|`real`), `IA_API_KEY`, `IA_BASE_URL`, `IA_MODEL`, `CLOUDINARY_URL` |
 | ranking | `RANKING_API_KEY`, `ASPNETCORE_URLS` |
 | frontend | ninguna obligatoria (la API va por `/api`) |
 

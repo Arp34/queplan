@@ -83,7 +83,9 @@ Conexión a la base de datos desde DBeaver, DataGrip o pgAdmin: `localhost:5432`
 
 > Si el puerto 5432 ya está ocupado por otro PostgreSQL, cambia `POSTGRES_PORT` en tu `.env`.
 
-Cada proyecto (`backend`, `ranking`, `frontend`) se agrega al `docker-compose.yml` en su issue, y su README explica cómo correrlo por separado.
+Para levantar también el backend: `docker compose up -d --build`. La API queda en http://localhost:3000/api/health y Swagger en http://localhost:3000/api/docs; las migraciones se aplican solas.
+
+Cada proyecto (`backend`, `ranking`, `frontend`) se agrega al `docker-compose.yml` en su issue, y su README explica cómo correrlo por separado ([backend/README.md](backend/README.md)).
 
 ### Tablero del proyecto
 https://github.com/users/Arp34/projects/4

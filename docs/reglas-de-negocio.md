@@ -13,7 +13,7 @@
 
 - Registro: `nombre` (2–60 caracteres), `email` (único, se guarda en minúsculas), `contraseña` (mínimo 8 caracteres, al menos una letra y un número).
 - Las contraseñas se guardan con bcrypt (10 rondas). Nunca se devuelven en ninguna respuesta.
-- El primer admin se crea con el script de semilla (`npm run seed`). No existe un endpoint para volverse admin.
+- El admin se crea con el script `npm run seed:admin` (issue #4), que también reutiliza la semilla general. No existe un endpoint para volverse admin.
 - **Fuera del MVP:** verificación de correo, recuperar contraseña, iniciar sesión con Google y eliminar la cuenta.
 
 ### Sesión
@@ -22,7 +22,7 @@
 - En la base de datos se guarda solo el **hash** del token de refresco (una sesión activa por usuario). Al cerrar sesión se borra.
 - Al recargar la página, el frontend llama a `POST /api/auth/refresh` para recuperar la sesión.
 
-## 2. Catálogos (tablas fijas, se cargan con la semilla)
+## 2. Catálogos (tablas fijas, se cargan en la migración inicial)
 
 **Categorías** (`slug` – nombre): `comida` – Comida y bebida · `cultura` – Cultura y arte · `naturaleza` – Naturaleza y aire libre · `playa` – Playa y río · `rumba` – Rumba y música · `deporte` – Deporte · `familiar` – En familia · `compras` – Compras y mercados
 
