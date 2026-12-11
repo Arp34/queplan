@@ -24,7 +24,22 @@ services:
       timeout: 5s
       retries: 10
 
-  # backend:   → lo agrega el issue #2 (NestJS, puerto 3000, depends_on db con condition: service_healthy)
+  backend:
+    build: ./backend
+    container_name: queplan-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      # Dentro de Docker, la base de datos se llama `db` (el nombre del servicio), no localhost
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy # espera a que PostgreSQL acepte conexiones
+
   # ranking:   → lo agrega el issue #8 (ASP.NET Core, puerto 8080)
   # frontend:  → lo agrega el issue #10 (Vite, puerto 5173)
 

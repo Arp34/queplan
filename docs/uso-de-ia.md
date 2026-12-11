@@ -16,3 +16,4 @@ QuéPlan usa IA en la **búsqueda en lenguaje natural**: la IA solo convierte la
 | Fecha | Integrante | Herramienta | Para qué la usé | Qué verifiqué o cambié | PR |
 |---|---|---|---|---|---|
 | AAAA-MM-DD | Nombre | ChatGPT / Claude / Copilot… | Ej.: generar el esqueleto del caso de uso de calificar | Ajusté los nombres a las convenciones, agregué la regla de no calificar planes propios y escribí 3 tests | #00 |
+| 2026-12-10 | Axel | Asistente de programación (IA) | Armar la base de NestJS: configuración validada, filtro de errores, paginación y el módulo `catalogos` como ejemplo | Elegí NestJS 11 en lugar de 12 para usar Jest y ESLint como dicen las convenciones; probé la migración (run, revert, run y sin diferencias), los 11 tests y los endpoints con Docker | #42 |

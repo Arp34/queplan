@@ -1,0 +1,22 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CatalogosModule } from './modules/catalogos/catalogos.module';
+import { validarEntorno, VariablesDeEntorno } from './shared/config/env.validation';
+import { opcionesTypeorm } from './shared/database/typeorm.options';
+import { HealthController } from './shared/health/health.controller';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validarEntorno }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<VariablesDeEntorno, true>) =>
+        opcionesTypeorm(config.get('DATABASE_URL', { infer: true })),
+    }),
+    // Cada módulo nuevo (auth, planes…) se registra aquí.
+    CatalogosModule,
+  ],
+  controllers: [HealthController],
+})
+export class AppModule {}

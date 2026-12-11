@@ -9,6 +9,7 @@
 |---|---|
 | Node.js | **24 LTS** (fijada en `.nvmrc`) |
 | Gestor de paquetes | **npm** (nunca yarn ni pnpm). El `package-lock.json` **se sube** al repo |
+| NestJS | **11** (con Jest y ESLint). No usar `nest new` ni actualizar a NestJS 12: el proyecto ya está creado en `backend/` |
 | .NET SDK | **10** (fijado en `ranking/global.json`) |
 | PostgreSQL | **17** (Docker en local y en la nube) |
 | Editor | VS Code con ESLint, Prettier y EditorConfig (para C#, la extensión C# Dev Kit) |
