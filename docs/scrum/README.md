@@ -49,11 +49,5 @@ Columnas: **Backlog** → **Por hacer (sprint)** → **En progreso** → **En re
 - Cada issue tiene estimación en puntos (1, 2, 3, 5, 8) y prioridad (`prioridad: alta/media/baja`).
 - Nadie tiene más de **2** tarjetas en «En progreso» a la vez.
 
-## Avisos automáticos
-Un workflow (`.github/workflows/recordatorios.yml`) avisa con @menciones, así que llega a la app de GitHub o al correo:
-- **Fechas del proyecto:** a las 7:00 a. m. del día que toca, en el issue fijado «📅 Calendario y recordatorios» (#48). Las fechas están en `.github/recordatorios.json`.
-- **«Ya puedes empezar»:** al cerrarse un issue, avisa en los que ya no esperan nada de su «Necesita terminado antes».
-- **PR sin revisar:** recuerda los PR que llevan más de 24 h sin revisión (48 h en vacaciones).
-
 ## Definición de terminado
 Está en cada issue, y además en la plantilla de PR. Un issue sin PR fusionado no está terminado, aunque «funcione en mi computador».
