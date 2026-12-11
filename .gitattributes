@@ -1,0 +1,8 @@
+# Finales de línea LF para todos (evita diferencias falsas entre Windows y Linux)
+* text=auto eol=lf
+*.sln text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary

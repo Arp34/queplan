@@ -1,0 +1,21 @@
+name: Daily asíncrona
+description: Avance de la daily cuando no hay reunión presencial (vacaciones)
+labels: ["scrum"]
+body:
+  - type: textarea
+    id: hice
+    attributes:
+      label: ¿Qué hice desde la última daily?
+    validations:
+      required: true
+  - type: textarea
+    id: hare
+    attributes:
+      label: ¿Qué haré hasta la próxima?
+    validations:
+      required: true
+  - type: textarea
+    id: bloqueos
+    attributes:
+      label: ¿Qué me bloquea?
+      value: Nada

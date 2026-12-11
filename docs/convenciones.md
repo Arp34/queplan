@@ -1,0 +1,147 @@
+# Convenciones técnicas de QuéPlan
+
+> Una sola forma de hacer cada cosa. Si dudas, sigue este documento; si no lo cubre, pregunta en el issue antes de inventar.
+> Las reglas del producto (qué se valida, qué se calcula) están en [reglas-de-negocio.md](reglas-de-negocio.md).
+
+## 1. Versiones y herramientas (todos iguales)
+
+| Herramienta | Versión |
+|---|---|
+| Node.js | **24 LTS** (fijada en `.nvmrc`) |
+| Gestor de paquetes | **npm** (nunca yarn ni pnpm). El `package-lock.json` **se sube** al repo |
+| .NET SDK | **10** (fijado en `ranking/global.json`) |
+| PostgreSQL | **17** (Docker en local, Neon en la nube) |
+| Editor | VS Code con ESLint, Prettier y EditorConfig (para C#, la extensión C# Dev Kit) |
+
+- Antes de instalar una librería nueva, pregunta en el issue. **No se agregan librerías de componentes de UI** (MUI, Chakra, Bootstrap…): todo se hace con Tailwind. Íconos: `lucide-react`.
+- Los imports respetan mayúsculas y minúsculas: en Windows `./Plan` y `./plan` funcionan igual, pero en el servidor de la nube (Linux) **fallan**.
+
+## 2. Idioma y nombres
+
+- **Dominio en español, sin tildes ni ñ** en el código: `Plan`, `Parada`, `Calificacion`, `anio`. Los términos técnicos del framework van en inglés: `Controller`, `Service`, `Module`, `Dto`, `UseCase`, `Repository`.
+  - Ejemplos: `PlanesController`, `CrearPlanUseCase`, `PlanRepositoryPort`, `TypeormPlanRepository`, `CrearPlanDto`.
+- Archivos TypeScript en `kebab-case`: `crear-plan.use-case.ts`, `planes.controller.ts`. Componentes React en `PascalCase`: `PlanCard.tsx`.
+- Clases C# en `PascalCase` y un archivo por clase.
+- Base de datos: tablas y columnas en `snake_case` y plural (`planes`, `paradas`, `costo_por_persona`). Se usa `SnakeNamingStrategy` (`typeorm-naming-strategies`) para no escribir los nombres a mano.
+- JSON de la API: `camelCase` (`costoPorPersona`).
+- Textos que ve el usuario: en español, con tildes, y **siempre a través de i18n** (ver sección 5).
+
+## 3. API REST (NestJS)
+
+- Prefijo global `/api`. Swagger en `/api/docs`. Todo endpoint lleva decoradores de Swagger.
+- Recursos en plural y en español: `/api/planes`, `/api/planes/:id`, `/api/planes/:id/comentarios`, `PUT /api/planes/:id/calificacion`, `/api/reportes`, `/api/usuarios/me`, `/api/usuarios/:id`, `/api/auth/login`, `/api/busqueda`, `/api/categorias`, `/api/zonas`, `/api/ideal-para`.
+- Nada de verbos en la ruta (`/planes/crear` ❌). El verbo es el método HTTP.
+- IDs: **UUID v4**. Fechas: **ISO 8601 en UTC** (`2026-12-18T15:00:00.000Z`); el frontend las muestra en hora de Colombia (`America/Bogota`). Dinero: **entero en COP**.
+
+### Respuestas
+- Un recurso: se devuelve el objeto directamente.
+- Listas paginadas: `?page=1&limit=12` (`limit` por defecto 12, máximo 50):
+  ```json
+  { "data": [], "meta": { "page": 1, "limit": 12, "total": 30, "totalPages": 3 } }
+  ```
+- Errores (los genera el filtro global; **nadie** arma errores a mano):
+  ```json
+  { "statusCode": 400, "error": "Bad Request", "message": ["El título debe tener entre 5 y 80 caracteres"], "path": "/api/planes", "timestamp": "2026-12-18T15:00:00.000Z" }
+  ```
+  `message` es siempre un arreglo de textos en español.
+
+### Códigos HTTP
+`200` OK · `201` creado · `204` borrado sin contenido · `400` datos inválidos · `401` sin sesión o token vencido · `403` sin permiso · `404` no existe · `409` duplicado (ya calificó, ya reportó, email repetido) · `429` demasiadas peticiones · `500` error interno (nunca muestra detalles internos).
+
+## 4. Backend NestJS: Clean Architecture
+
+```
+backend/src/
+├── main.ts
+├── app.module.ts
+├── shared/                  # config, base de datos, filtro de errores, guards, decoradores, paginación
+└── modules/
+    └── planes/
+        ├── domain/          # reglas puras: sin NestJS, sin TypeORM (por ejemplo, validar el orden de las paradas)
+        ├── application/
+        │   ├── ports/       # interfaces: PlanRepositoryPort, RankingPort…
+        │   └── use-cases/   # un caso de uso por archivo: crear-plan.use-case.ts
+        ├── infrastructure/
+        │   ├── persistence/ # entidades TypeORM y repositorios que implementan los puertos
+        │   └── adapters/    # clientes HTTP (servicio C#, IA, Cloudinary)
+        ├── presentation/
+        │   ├── controllers/
+        │   └── dto/         # DTOs con class-validator y decoradores de Swagger
+        └── planes.module.ts
+```
+
+Módulos: `auth`, `usuarios`, `catalogos`, `planes` (incluye paradas y fotos), `comentarios`, `calificaciones`, `reportes`, `ranking`, `reputacion`, `busqueda`.
+
+**Reglas que no se rompen:**
+1. El **controller** solo recibe, valida (DTO) y llama a **un** caso de uso. Cero lógica de negocio.
+2. El **caso de uso** no importa nada de TypeORM ni de Axios: usa **puertos** (interfaces) que se inyectan.
+3. Un módulo no usa el repositorio de otro módulo: si necesita datos, usa el puerto o el caso de uso que ese módulo exporta.
+4. Toda entrada se valida con DTO y `class-validator`. `ValidationPipe` global con `whitelist: true` y `forbidNonWhitelisted: true`.
+5. Los permisos («solo el autor puede editar») se comprueban **en el caso de uso**, no en el frontend.
+6. Base de datos **solo con migraciones** (`synchronize: false` siempre). Una migración por cambio de esquema; **nunca** se edita una migración que ya está en `develop`: se crea otra.
+7. Las variables de entorno se leen con `ConfigService` y se validan al arrancar. Ningún valor secreto queda escrito en el código.
+8. Tests: los casos de uso y las reglas de dominio tienen tests unitarios con Jest, usando puertos falsos (mocks). Archivo junto al código: `crear-plan.use-case.spec.ts`.
+
+## 5. Frontend React
+
+```
+frontend/src/
+├── app/            # router, providers (QueryClient, i18n, tema), layout
+├── pages/          # una carpeta por pantalla; solo arma componentes
+├── features/       # por funcionalidad: planes/, auth/, busqueda/, perfil/
+│   └── planes/
+│       ├── api/        # hooks de TanStack Query: usePlanes, useCrearPlan
+│       ├── components/
+│       └── schemas/    # esquemas Zod (las mismas reglas que el backend)
+├── shared/
+│   ├── components/ui/  # Button, Input, Card, Modal… (los únicos botones e inputs que se usan)
+│   ├── lib/http.ts     # el único cliente HTTP (token, renovación, errores)
+│   └── i18n/           # es.json y en.json
+└── assets/
+```
+
+**Reglas que no se rompen:**
+1. **Ningún componente llama a la API directamente**: siempre a través de un hook de `features/*/api` que usa `shared/lib/http.ts`.
+2. La URL de la API es siempre relativa: `/api/...`. En local la redirige el proxy de Vite; en producción, el `vercel.json`.
+3. **Todo texto visible usa `t('clave')` desde el primer día**, aunque solo exista `es.json`. Claves por pantalla: `feed.titulo`, `plan.costo`. Así, el inglés es solo agregar `en.json`.
+4. **Colores solo con los tokens semánticos** definidos en el tema (`bg-surface`, `text-content`, `bg-primary`…), nunca con colores sueltos (`bg-[#0d4d5c]`, `text-gray-700`). Así el modo oscuro es solo cambiar variables CSS.
+5. Tamaños en `rem` (las clases por defecto de Tailwind). Nada de `px` fijos en textos: el modo adulto mayor agranda la fuente base.
+6. Formularios con React Hook Form + Zod, con los mensajes de error también vía i18n.
+7. Toda pantalla que carga datos muestra estado de **carga**, **vacío** y **error**.
+8. Diseño **mobile first**: primero se ve bien en 375 px y luego en escritorio (`md:`, `lg:`).
+9. Accesibilidad mínima: imágenes con `alt`, botones con texto o `aria-label`, formularios con `label` y se puede navegar con teclado.
+
+## 6. Servicio C# (ASP.NET Core)
+
+```
+ranking/
+├── global.json
+├── QuePlan.Ranking.sln
+├── src/
+│   ├── QuePlan.Ranking.Api/      # Program.cs, controllers, DTOs, middleware de API key
+│   └── QuePlan.Ranking.Domain/   # RankingCalculator, ReputacionCalculator: lógica pura
+└── tests/
+    └── QuePlan.Ranking.Tests/    # xUnit
+```
+
+1. **Sin base de datos, sin estado**: cada petición trae todo lo necesario y la respuesta depende solo de la entrada.
+2. Los controllers solo traducen HTTP ↔ dominio; las fórmulas viven en `Domain` y tienen tests.
+3. Toda petición (menos `/health`) exige el header `X-Api-Key` con el valor de la variable de entorno `RANKING_API_KEY`; si falta o no coincide, responde 401.
+4. JSON en `camelCase` y respuestas según `docs/contrato-csharp.yaml` (lo crea el issue #5). **Cambiar el contrato requiere un PR que modifique el YAML** y la aprobación de Axel.
+
+## 7. Variables de entorno
+
+Cada proyecto tiene su `.env.example` con **todas** las variables y valores de ejemplo. El `.env` real nunca se sube (está en `.gitignore`, y GitHub bloquea los pushes con claves detectadas).
+
+| Proyecto | Variables |
+|---|---|
+| backend | `PORT`, `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL`, `RANKING_URL`, `RANKING_API_KEY`, `RANKING_MODE` (`http`\|`local`), `REPUTACION_MODE`, `IA_PROVIDER` (`fake`\|`real`), `IA_API_KEY`, `IA_BASE_URL`, `IA_MODEL`, `CLOUDINARY_URL` |
+| ranking | `RANKING_API_KEY`, `ASPNETCORE_URLS` |
+| frontend | ninguna obligatoria (la API va por `/api`) |
+
+Si agregas una variable, la agregas también al `.env.example` en el mismo PR y avisas en el grupo.
+
+## 8. Calidad mínima de cada PR
+- `npm run lint` y `npm test` (o `dotnet test`) pasan en local antes de abrir el PR.
+- Sin `console.log` de depuración, sin código comentado y sin `any` en TypeScript (si de verdad hace falta, explícalo en un comentario).
+- Sin archivos ajenos al issue: un PR = un issue.

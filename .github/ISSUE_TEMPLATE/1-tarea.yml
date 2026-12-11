@@ -1,0 +1,42 @@
+name: Tarea
+description: Trabajo planificado del backlog
+labels: []
+body:
+  - type: input
+    id: responsable
+    attributes:
+      label: Responsable
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué se hace y para qué
+    validations:
+      required: true
+  - type: input
+    id: rama
+    attributes:
+      label: Rama
+      placeholder: feature/<número>-<nombre-corto>
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Depende de / Bloquea a
+      placeholder: "Depende de: #3. Bloquea a: #18"
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: prueba
+    attributes:
+      label: Cómo probar que funciona
+    validations:
+      required: true
