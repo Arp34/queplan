@@ -1,0 +1,391 @@
+openapi: 3.1.0
+info:
+  title: QuéPlan · Servicio de ranking y reputación (C#)
+  version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: |
+    Contrato entre **NestJS** (cliente) y el **servicio C#** (servidor).
+
+    - El servicio **no tiene base de datos ni estado**: cada petición trae todo lo necesario
+      y la respuesta depende solo de la entrada.
+    - Las fórmulas y los textos están en `docs/reglas-de-negocio.md` (secciones 7 y 8). Este archivo
+      define **solo la forma** de las peticiones y respuestas; no cambia fórmulas ni umbrales.
+    - Los ejemplos son los **casos de referencia** (sección 11): los tests xUnit y los del
+      adaptador local de NestJS deben dar exactamente esos valores.
+    - JSON en `camelCase`. Fechas ISO 8601 en UTC.
+    - **Redondeo:** a 4 decimales, con el punto medio **alejándose de cero**
+      (en C#: `Math.Round(x, 4, MidpointRounding.AwayFromZero)`; el `Math.Round` por defecto de C#
+      redondea al par y daría resultados distintos a los de TypeScript).
+    - Cambiar este contrato requiere un PR que modifique este archivo y la aprobación de Axel.
+
+servers:
+  - url: http://localhost:8080
+    description: Local (docker compose)
+  - url: http://ranking:8080
+    description: Red interna de Docker (así lo llama NestJS)
+
+security:
+  - ApiKey: []
+
+tags:
+  - name: health
+    description: Estado del servicio
+  - name: ranking
+    description: Puntaje de los planes para ordenar el feed (reglas de negocio, sección 7)
+  - name: reputacion
+    description: Nivel de cada usuario y lo que le falta (reglas de negocio, sección 8)
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: health
+      summary: Indica si el servicio está vivo
+      description: Es la única ruta que **no** exige `X-Api-Key`.
+      security: []
+      responses:
+        '200':
+          description: El servicio responde
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+              example:
+                status: ok
+
+  /ranking:
+    post:
+      tags: [ranking]
+      operationId: calcularRanking
+      summary: Calcula el puntaje de cada plan para ordenar el feed
+      description: |
+        Para cada plan: `bayes = (v/(v+m))*R + (m/(v+m))*C` (si `votos` es 0, `bayes = C`),
+        `novedad = 0.5 * max(0, 1 - dias/14)` con `dias = (ahora - publicadoEn)` en horas / 24,
+        y `puntaje = redondear(bayes + novedad, 4)` sumando los valores **sin redondear**.
+
+        Los `resultados` vienen **en el mismo orden** que `planes` (NestJS es quien ordena).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RankingRequest'
+            example:
+              m: 5
+              c: 4.0
+              ahora: '2026-12-20T12:00:00Z'
+              planes:
+                - { id: 0a000000-0000-4000-8000-00000000000a, promedio: 5, votos: 1, publicadoEn: '2026-11-20T12:00:00Z' }
+                - { id: 0b000000-0000-4000-8000-00000000000b, promedio: 4.6, votos: 40, publicadoEn: '2026-11-20T12:00:00Z' }
+                - { id: 0c000000-0000-4000-8000-00000000000c, promedio: null, votos: 0, publicadoEn: '2026-12-20T12:00:00Z' }
+                - { id: 0d000000-0000-4000-8000-00000000000d, promedio: 3, votos: 10, publicadoEn: '2026-12-13T12:00:00Z' }
+                - { id: 0e000000-0000-4000-8000-00000000000e, promedio: 4, votos: 2, publicadoEn: '2026-11-30T12:00:00Z' }
+      responses:
+        '200':
+          description: Puntaje de cada plan (casos de referencia A, B, C, D y E)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankingResponse'
+              example:
+                resultados:
+                  - { id: 0a000000-0000-4000-8000-00000000000a, puntaje: 4.1667, bayes: 4.1667, novedad: 0 }
+                  - { id: 0b000000-0000-4000-8000-00000000000b, puntaje: 4.5333, bayes: 4.5333, novedad: 0 }
+                  - { id: 0c000000-0000-4000-8000-00000000000c, puntaje: 4.5, bayes: 4.0, novedad: 0.5 }
+                  - { id: 0d000000-0000-4000-8000-00000000000d, puntaje: 3.5833, bayes: 3.3333, novedad: 0.25 }
+                  - { id: 0e000000-0000-4000-8000-00000000000e, puntaje: 4.0, bayes: 4.0, novedad: 0 }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /reputacion:
+    post:
+      tags: [reputacion]
+      operationId: calcularReputacion
+      summary: Calcula el nivel de cada usuario y lo que le falta para el siguiente
+      description: |
+        `promedioAjustado` usa la misma fórmula `bayes` del ranking con `promedioRecibido` y
+        `votosRecibidos` (si `votosRecibidos` es 0, vale `c`). Los niveles se evalúan de arriba
+        hacia abajo (reglas de negocio, sección 8).
+
+        `faltantes` lista **solo** los requisitos del **siguiente** nivel que aún no se cumplen,
+        en este orden y con estos textos exactos:
+        1. `Publicar {n} plan(es) más`
+        2. `Dar {n} calificación(es) más`
+        3. `Subir tu promedio ajustado a {objetivo} (actual {actual})` con 2 decimales y punto decimal
+        4. `No tener reportes confirmados en los últimos 30 días`
+
+        Si el usuario ya es `referente`, `siguienteNivel` es `null` y `faltantes` es `[]`.
+        Los `resultados` vienen en el mismo orden que `usuarios`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReputacionRequest'
+            example:
+              m: 5
+              c: 4.0
+              usuarios:
+                - { id: 01000000-0000-4000-8000-000000000001, planesPublicados: 2, calificacionesDadas: 10, promedioRecibido: 5, votosRecibidos: 3, reportesConfirmados30d: 0 }
+                - { id: 02000000-0000-4000-8000-000000000002, planesPublicados: 3, calificacionesDadas: 5, promedioRecibido: 3.8, votosRecibidos: 10, reportesConfirmados30d: 0 }
+                - { id: 03000000-0000-4000-8000-000000000003, planesPublicados: 8, calificacionesDadas: 0, promedioRecibido: 4.5, votosRecibidos: 20, reportesConfirmados30d: 0 }
+                - { id: 04000000-0000-4000-8000-000000000004, planesPublicados: 20, calificacionesDadas: 3, promedioRecibido: 4.8, votosRecibidos: 50, reportesConfirmados30d: 1 }
+                - { id: 05000000-0000-4000-8000-000000000005, planesPublicados: 0, calificacionesDadas: 0, promedioRecibido: null, votosRecibidos: 0, reportesConfirmados30d: 0 }
+      responses:
+        '200':
+          description: Nivel de cada usuario (casos de referencia U1 a U5)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReputacionResponse'
+              example:
+                resultados:
+                  - id: 01000000-0000-4000-8000-000000000001
+                    nivel: nuevo-explorador
+                    siguienteNivel: explorador-activo
+                    promedioAjustado: 4.375
+                    faltantes: ['Publicar 1 plan(es) más']
+                  - id: 02000000-0000-4000-8000-000000000002
+                    nivel: explorador-activo
+                    siguienteNivel: guia-local
+                    promedioAjustado: 3.8667
+                    faltantes: ['Publicar 5 plan(es) más', 'Subir tu promedio ajustado a 4.00 (actual 3.87)']
+                  - id: 03000000-0000-4000-8000-000000000003
+                    nivel: guia-local
+                    siguienteNivel: referente
+                    promedioAjustado: 4.4
+                    faltantes: ['Publicar 7 plan(es) más']
+                  - id: 04000000-0000-4000-8000-000000000004
+                    nivel: guia-local
+                    siguienteNivel: referente
+                    promedioAjustado: 4.7273
+                    faltantes: ['No tener reportes confirmados en los últimos 30 días']
+                  - id: 05000000-0000-4000-8000-000000000005
+                    nivel: nuevo-explorador
+                    siguienteNivel: explorador-activo
+                    promedioAjustado: 4.0
+                    faltantes: ['Publicar 3 plan(es) más', 'Dar 5 calificación(es) más']
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+      description: Valor de la variable de entorno `RANKING_API_KEY` (la misma en NestJS y en C#).
+
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+
+    ParametrosBayes:
+      type: object
+      required: [m, c]
+      properties:
+        m:
+          type: number
+          exclusiveMinimum: 0
+          description: Votos de confianza. Hoy es 5.
+          example: 5
+        c:
+          type: number
+          minimum: 1
+          maximum: 5
+          description: Promedio de todas las calificaciones de la plataforma (3.5 si no hay ninguna).
+          example: 4.0
+
+    RankingRequest:
+      allOf:
+        - $ref: '#/components/schemas/ParametrosBayes'
+        - type: object
+          required: [ahora, planes]
+          properties:
+            ahora:
+              type: string
+              format: date-time
+              description: Momento del cálculo. Lo envía NestJS para que el resultado sea reproducible.
+            planes:
+              type: array
+              minItems: 0
+              maxItems: 1000
+              items:
+                $ref: '#/components/schemas/PlanEntrada'
+
+    PlanEntrada:
+      type: object
+      required: [id, promedio, votos, publicadoEn]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        promedio:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5
+          description: Promedio de calificaciones del plan (`R`). `null` si `votos` es 0.
+        votos:
+          type: integer
+          minimum: 0
+          description: Número de calificaciones del plan (`v`).
+        publicadoEn:
+          type: string
+          format: date-time
+          description: Fecha de publicación. No puede ser posterior a `ahora`.
+
+    RankingResponse:
+      type: object
+      required: [resultados]
+      properties:
+        resultados:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanResultado'
+
+    PlanResultado:
+      type: object
+      required: [id, puntaje, bayes, novedad]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        puntaje:
+          type: number
+          description: '`redondear(bayes + novedad, 4)`. Es lo que se guarda en `planes.puntaje`.'
+        bayes:
+          type: number
+          description: Informativo, redondeado a 4 decimales.
+        novedad:
+          type: number
+          minimum: 0
+          maximum: 0.5
+          description: Informativo, redondeado a 4 decimales.
+
+    ReputacionRequest:
+      allOf:
+        - $ref: '#/components/schemas/ParametrosBayes'
+        - type: object
+          required: [usuarios]
+          properties:
+            usuarios:
+              type: array
+              minItems: 0
+              maxItems: 1000
+              items:
+                $ref: '#/components/schemas/UsuarioEntrada'
+
+    UsuarioEntrada:
+      type: object
+      required:
+        [id, planesPublicados, calificacionesDadas, promedioRecibido, votosRecibidos, reportesConfirmados30d]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        planesPublicados:
+          type: integer
+          minimum: 0
+        calificacionesDadas:
+          type: integer
+          minimum: 0
+          description: Calificaciones que el usuario hizo a planes de otros.
+        promedioRecibido:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5
+          description: Promedio de todas las calificaciones recibidas en sus planes. `null` si `votosRecibidos` es 0.
+        votosRecibidos:
+          type: integer
+          minimum: 0
+        reportesConfirmados30d:
+          type: integer
+          minimum: 0
+
+    ReputacionResponse:
+      type: object
+      required: [resultados]
+      properties:
+        resultados:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsuarioResultado'
+
+    Nivel:
+      type: string
+      enum: [nuevo-explorador, explorador-activo, guia-local, referente]
+
+    UsuarioResultado:
+      type: object
+      required: [id, nivel, siguienteNivel, promedioAjustado, faltantes]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        nivel:
+          $ref: '#/components/schemas/Nivel'
+        siguienteNivel:
+          oneOf:
+            - $ref: '#/components/schemas/Nivel'
+            - type: 'null'
+          description: '`null` si el usuario ya es `referente`.'
+        promedioAjustado:
+          type: number
+          description: Redondeado a 4 decimales.
+        faltantes:
+          type: array
+          items:
+            type: string
+
+    Error:
+      type: object
+      description: Mismo formato de error que NestJS (convenciones, sección 3).
+      required: [statusCode, error, message, path, timestamp]
+      properties:
+        statusCode:
+          type: integer
+        error:
+          type: string
+        message:
+          type: array
+          items:
+            type: string
+        path:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+  responses:
+    BadRequest:
+      description: Datos inválidos (falta un campo, un valor fuera de rango o más de 1000 elementos)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            statusCode: 400
+            error: Bad Request
+            message: ['votos debe ser mayor o igual a 0']
+            path: /ranking
+            timestamp: '2026-12-20T12:00:00.000Z'
+    Unauthorized:
+      description: Falta el header `X-Api-Key` o no coincide
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            statusCode: 401
+            error: Unauthorized
+            message: ['API key inválida o ausente']
+            path: /ranking
+            timestamp: '2026-12-20T12:00:00.000Z'
