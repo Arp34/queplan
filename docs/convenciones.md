@@ -141,7 +141,14 @@ Cada proyecto tiene su `.env.example` con **todas** las variables y valores de e
 
 Si agregas una variable, la agregas también al `.env.example` en el mismo PR y avisas en el grupo.
 
-## 8. Calidad mínima de cada PR
+## 8. Scripts que exige el CI
+
+El CI (`.github/workflows/ci.yml`) ejecuta en `backend` y `frontend`: `npm ci`, `npm run lint`, `npm test` y `npm run build`; y en `ranking`: `dotnet restore`, `dotnet build` y `dotnet test`. Por eso:
+- `npm run lint` **revisa sin corregir** (sin `--fix`) y falla si hay errores. Para corregir automáticamente se usa `npm run lint:fix`.
+- `npm test` corre una sola vez y termina (sin modo *watch*). Vitest y Jest lo hacen solos en el CI.
+- El `package-lock.json` siempre se sube: `npm ci` falla sin él.
+
+## 9. Calidad mínima de cada PR
 - `npm run lint` y `npm test` (o `dotnet test`) pasan en local antes de abrir el PR.
 - Sin `console.log` de depuración, sin código comentado y sin `any` en TypeScript (si de verdad hace falta, explícalo en un comentario).
 - Sin archivos ajenos al issue: un PR = un issue.
