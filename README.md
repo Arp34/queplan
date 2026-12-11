@@ -58,14 +58,35 @@ queplan/
 
 ## Instalación y ejecución en local
 
-> Se completa en el issue #1. Requisitos: Docker Desktop, Node.js 24, .NET SDK 10 y Git.
+### Requisitos
+- [Git](https://git-scm.com/) y [Docker Desktop](https://www.docker.com/products/docker-desktop/) (abierto antes de usar `docker compose`)
+- [Node.js 24 LTS](https://nodejs.org/) (si usas `nvm`, ejecuta `nvm use`: la versión está en `.nvmrc`)
+- [.NET SDK 10](https://dotnet.microsoft.com/download), solo si vas a trabajar en el servicio C#
 
+### Pasos
 ```bash
 git clone https://github.com/Arp34/queplan.git
 cd queplan
-# copiar cada .env.example a .env y completar los valores
-docker compose up
+cp .env.example .env          # en PowerShell: Copy-Item .env.example .env
+docker compose up -d db       # levanta PostgreSQL 17
+docker compose ps             # la columna STATUS debe decir "healthy"
 ```
+
+Conexión a la base de datos desde DBeaver, DataGrip o pgAdmin: `localhost:5432`, con el usuario, la contraseña y la base de datos de tu `.env`.
+
+| Comando | Para qué |
+|---|---|
+| `docker compose up -d` | Levanta los servicios en segundo plano |
+| `docker compose logs -f db` | Ver los logs de la base de datos |
+| `docker compose down` | Apaga los servicios (los datos se conservan) |
+| `docker compose down -v` | Apaga y **borra** los datos locales (empezar de cero) |
+
+> Si el puerto 5432 ya está ocupado por otro PostgreSQL, cambia `POSTGRES_PORT` en tu `.env`.
+
+Cada proyecto (`backend`, `ranking`, `frontend`) se agrega al `docker-compose.yml` en su issue, y su README explica cómo correrlo por separado.
+
+### Tablero del proyecto
+https://github.com/users/Arp34/projects/4
 
 ## Documentación del equipo
 
