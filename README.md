@@ -98,6 +98,7 @@ https://github.com/users/Arp34/projects/4
 | [docs/reglas-de-negocio.md](docs/reglas-de-negocio.md) | Qué hace el producto y cómo se valida: fuente única de verdad |
 | [docs/convenciones.md](docs/convenciones.md) | Cómo se escribe el código en cada proyecto |
 | [docs/decisiones.md](docs/decisiones.md) | Decisiones técnicas, alternativas y riesgos |
+| [docs/modelo-de-datos.md](docs/modelo-de-datos.md) | Tablas, diagrama entidad-relación y justificación de la 3FN |
 | [docs/scrum/](docs/scrum/README.md) | Roles, sprints, ceremonias y actas |
 | [docs/pruebas/](docs/pruebas/README.md) | Casos de prueba, evidencias y registro de errores |
 | [docs/uso-de-ia.md](docs/uso-de-ia.md) | Registro del uso de IA en el desarrollo |
