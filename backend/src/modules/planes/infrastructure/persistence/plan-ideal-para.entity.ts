@@ -16,7 +16,11 @@ export class PlanIdealParaEntity {
   @PrimaryColumn({ type: 'uuid' })
   idealParaId!: string;
 
-  @ManyToOne(() => PlanEntity, (plan) => plan.idealPara, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PlanEntity, (plan) => plan.idealPara, {
+    onDelete: 'CASCADE',
+    // Al editar un plan, si un valor de «ideal para» ya no está en la lista, se borra (no queda huérfano).
+    orphanedRowAction: 'delete',
+  })
   @JoinColumn({ name: 'plan_id' })
   plan!: PlanEntity;
 

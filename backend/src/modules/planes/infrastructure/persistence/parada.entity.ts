@@ -25,7 +25,11 @@ export class ParadaEntity {
   planId!: string;
 
   // CASCADE: borrar un plan borra sus paradas (sección 3).
-  @ManyToOne(() => PlanEntity, (plan) => plan.paradas, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PlanEntity, (plan) => plan.paradas, {
+    onDelete: 'CASCADE',
+    // Al editar un plan, si una parada ya no está en la lista, se borra (no queda huérfana).
+    orphanedRowAction: 'delete',
+  })
   @JoinColumn({ name: 'plan_id' })
   plan!: PlanEntity;
 

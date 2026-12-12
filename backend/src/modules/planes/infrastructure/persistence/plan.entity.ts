@@ -103,13 +103,16 @@ export class PlanEntity {
   @JoinColumn({ name: 'autor_id' })
   autor!: UsuarioEntity;
 
-  @OneToMany(() => ParadaEntity, (parada) => parada.plan)
+  // cascade: las paradas y los «ideal para» se crean y se editan junto con el plan, así que
+  // `save(plan)` también guarda los de la lista. Sin esto, TypeORM ignora la lista en silencio.
+  // Las fotos no: se suben una por una a Cloudinary (issue #14) y se guardan por separado.
+  @OneToMany(() => ParadaEntity, (parada) => parada.plan, { cascade: true })
   paradas!: ParadaEntity[];
 
   @OneToMany(() => FotoEntity, (foto) => foto.plan)
   fotos!: FotoEntity[];
 
-  @OneToMany(() => PlanIdealParaEntity, (ip) => ip.plan)
+  @OneToMany(() => PlanIdealParaEntity, (ip) => ip.plan, { cascade: true })
   idealPara!: PlanIdealParaEntity[];
 
   @CreateDateColumn({ type: 'timestamptz' })
