@@ -1,6 +1,0 @@
-@QuePlan.Ranking.Api_HostAddress = http://localhost:5233
-
-GET {{QuePlan.Ranking.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

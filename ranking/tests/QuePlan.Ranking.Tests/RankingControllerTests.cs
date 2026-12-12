@@ -10,7 +10,13 @@ public class RankingControllerTests
     public void CalcularRanking_DebeRetornarLos5CasosDeReferenciaExactos()
     {
         var controller = new RankingController();
-        var request = new RankingRequestDto(5, 4.0, DateTimeOffset.UtcNow, new List<PlanEntradaDto>());
+        var request = new RankingRequestDto
+        {
+            M = 5,
+            C = 4.0,
+            Ahora = DateTimeOffset.UtcNow,
+            Planes = new List<PlanEntradaDto>()
+        };
 
         var actionResult = controller.CalcularRanking(request);
 
@@ -18,31 +24,26 @@ public class RankingControllerTests
         var response = Assert.IsType<RankingResponseDto>(okResult.Value);
         Assert.Equal(5, response.Resultados.Count);
 
-        // Caso A
         Assert.Equal(Guid.Parse("0a000000-0000-4000-8000-00000000000a"), response.Resultados[0].Id);
         Assert.Equal(4.1667, response.Resultados[0].Puntaje);
         Assert.Equal(4.1667, response.Resultados[0].Bayes);
         Assert.Equal(0, response.Resultados[0].Novedad);
 
-        // Caso B
         Assert.Equal(Guid.Parse("0b000000-0000-4000-8000-00000000000b"), response.Resultados[1].Id);
         Assert.Equal(4.5333, response.Resultados[1].Puntaje);
         Assert.Equal(4.5333, response.Resultados[1].Bayes);
         Assert.Equal(0, response.Resultados[1].Novedad);
 
-        // Caso C
         Assert.Equal(Guid.Parse("0c000000-0000-4000-8000-00000000000c"), response.Resultados[2].Id);
         Assert.Equal(4.5, response.Resultados[2].Puntaje);
         Assert.Equal(4.0, response.Resultados[2].Bayes);
         Assert.Equal(0.5, response.Resultados[2].Novedad);
 
-        // Caso D
         Assert.Equal(Guid.Parse("0d000000-0000-4000-8000-00000000000d"), response.Resultados[3].Id);
         Assert.Equal(3.5833, response.Resultados[3].Puntaje);
         Assert.Equal(3.3333, response.Resultados[3].Bayes);
         Assert.Equal(0.25, response.Resultados[3].Novedad);
 
-        // Caso E
         Assert.Equal(Guid.Parse("0e000000-0000-4000-8000-00000000000e"), response.Resultados[4].Id);
         Assert.Equal(4.0, response.Resultados[4].Puntaje);
         Assert.Equal(4.0, response.Resultados[4].Bayes);

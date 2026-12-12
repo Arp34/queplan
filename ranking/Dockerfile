@@ -15,6 +15,8 @@ RUN dotnet publish src/QuePlan.Ranking.Api/QuePlan.Ranking.Api.csproj -c Release
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
 ENV PORT=8080
 COPY --from=build /app/publish .
 
