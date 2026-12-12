@@ -40,7 +40,22 @@ services:
       db:
         condition: service_healthy # espera a que PostgreSQL acepte conexiones
 
-  # ranking:   → lo agrega el issue #8 (ASP.NET Core, puerto 8080)
+  ranking:
+    build: ./ranking
+    container_name: queplan-ranking
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      RANKING_API_KEY: ${RANKING_API_KEY}
+    ports:
+      - "${RANKING_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 5
+
   # frontend:  → lo agrega el issue #10 (Vite, puerto 5173)
 
 volumes:
