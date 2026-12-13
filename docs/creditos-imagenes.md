@@ -18,13 +18,3 @@ Verificación de fuentes: 11 de diciembre de 2026.
 - Incluir créditos accesibles desde la aplicación y junto a los mockups distribuidos. Verificar derechos adicionales aplicables a personas, obras y marcas representadas antes de publicar.
 - Los planes son ejemplos de diseño, no itinerarios verificados.
 
-## Diseño UI/UX y prototipo
-
-El diseño de QuéPlan está desarrollado en Figma bajo un enfoque Mobile First.
-
-- [Diseño completo en Figma](https://www.figma.com/design/wh7wbr9MQFJBmPdmrQ9T3V)
-- [Prototipo navegable](https://www.figma.com/proto/wh7wbr9MQFJBmPdmrQ9T3V?node-id=5-2)
-- [Mockups exportados](./docs/mockups/)
-- [Créditos y licencias de imágenes](./docs/creditos-imagenes.md)
-
-El diseño incluye 26 mockups con interfaces móviles de 375 px, escritorio de 1280 px, modo oscuro, estados de carga, vacío y error, y el flujo de exploración, autenticación y valoración de planes.

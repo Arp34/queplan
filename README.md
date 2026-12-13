@@ -102,6 +102,18 @@ https://github.com/users/Arp34/projects/4
 | [docs/pruebas/](docs/pruebas/README.md) | Casos de prueba, evidencias y registro de errores |
 | [docs/uso-de-ia.md](docs/uso-de-ia.md) | Registro del uso de IA en el desarrollo |
 
+
+## Diseño UI/UX y prototipo
+
+- **Prototipo interactivo y mockups en Figma:** [QuéPlan - Mockups MVP](https://www.figma.com/design/wh7wbr9MQFJBmPdmrQ9T3V) (página `02 - Mobile y Prototipo`, incluyendo vistas móviles, escritorio, modo oscuro y estados de carga, vacío y error).
+- **Capturas de referencia en el repositorio:** `./docs/mockups/`
+
+| Pantalla / Vista | Captura |
+| --- | --- |
+| Feed móvil | `./docs/mockups/feed-mobile.png` |
+| Moderación de reportes (móvil) | `./docs/mockups/moderacion-reportes-mobile.png` |
+| Editar plan (móvil) | `./docs/mockups/editar-plan-mobile.png` |
+
 ## Equipo
 
 | Integrante | Rol | GitHub |
