@@ -93,9 +93,8 @@ Los catálogos se exponen en `GET /api/categorias`, `GET /api/zonas` y `GET /api
 ## 6. Reportes y moderación
 - Se reporta un **plan** o un **comentario** con un `motivo`: `spam`, `ofensivo`, `informacion_falsa` u `otro`. El `detalle` es opcional (máximo 300 caracteres) y obligatorio si el motivo es `otro`.
 - Un usuario no puede reportar dos veces lo mismo (responde **409**). No se puede reportar contenido propio.
-Estados: `pendiente` → `confirmado` (el contenido pasa a oculto) o `descartado`.
-- Al confirmar un reporte, el contenido asociado se oculta y todos los demás reportes en estado `pendiente` que apunten al mismo contenido —el mismo `plan_id` o el mismo `comentario_id`— también pasan a `confirmado`. Los reportes que ya estén `descartado` no cambian.
-- El admin puede restaurar un contenido oculto. Restaurarlo no modifica retroactivamente los estados de los reportes confirmados.
+- Estados: `pendiente` → `confirmado` (el contenido pasa a oculto) o `descartado`.
+- El admin puede restaurar un contenido oculto.
 - Los reportes confirmados de los últimos 30 días cuentan para la reputación del autor.
 
 ## 7. Ranking del feed (lo calcula el servicio C#)
