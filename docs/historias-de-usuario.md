@@ -68,7 +68,7 @@ Las referencias de issues indican dónde se implementa cada historia; no signifi
 1. **Dado** que un plan está publicado, **cuando** abro su detalle, **entonces** veo su descripción, categoría, zona, presupuesto, duración, público recomendado, paradas ordenadas, fotografías disponibles y datos públicos de su autor.
 2. **Dado** que el plan tiene fotografías, **cuando** consulto el detalle, **entonces** puedo verlas con su crédito correspondiente; si el crédito está vacío se muestra el nombre del autor, y la primera fotografía es la portada.
 3. **Dado** que el plan no tiene fotografías, **cuando** consulto el detalle, **entonces** se muestra la ilustración correspondiente a su categoría.
-4. **Dado** que el plan tiene calificaciones, **cuando** consulto el detalle, **entonces** veo su promedio con un decimal y el total de calificaciones; si no tiene calificaciones, el promedio mostrado es 0 y el total es 0.
+4. **Dado** que el plan tiene calificaciones, **cuando** consulto el detalle, **entonces** veo su promedio con un decimal y el total de calificaciones; si no tiene calificaciones, se indica «Sin valoraciones todavía» y el total es 0, sin mostrar un promedio numérico.
 5. **Dado** que una parada tiene nombre y dirección, **cuando** selecciono «Abrir en Google Maps», **entonces** se abre una búsqueda externa de Google Maps construida con esos datos; no se muestra un mapa embebido.
 6. **Dado** que un plan está oculto, **cuando** lo consulta alguien que no es su autor ni administrador, **entonces** el sistema no revela el contenido y responde como recurso no disponible.
 
@@ -250,7 +250,7 @@ Las referencias de issues indican dónde se implementa cada historia; no signifi
 1. **Dado** que tengo rol de administrador, **cuando** ingreso a la sección de reportes, **entonces** veo los reportes pendientes con una vista previa del contenido y la cantidad de reportes asociados.
 2. **Dado** que un reporte está pendiente, **cuando** lo confirmo, **entonces** el plan pasa a `oculto` o el comentario queda oculto, según corresponda.
 3. **Dado** que un reporte está pendiente, **cuando** lo descarto, **entonces** su estado cambia a `descartado` y el contenido no se oculta por ese reporte.
-4. **Dado** que se confirma un reporte contra un contenido, **cuando** existen otros reportes pendientes sobre ese mismo contenido, **entonces** también se actualizan conforme a la regla de moderación definida.
+4. **Dado** que un administrador confirma un reporte sobre un plan o comentario, **cuando** existen otros reportes pendientes que apuntan al mismo contenido, **entonces** todos esos reportes pendientes también pasan a estado `confirmado`; los reportes descartados no cambian.
 5. **Dado** que un contenido está oculto, **cuando** un administrador lo restaura, **entonces** vuelve a ser visible conforme a su estado y reglas originales.
 6. **Dado** que un usuario sin rol de administrador intenta consultar o modificar la moderación, **cuando** realiza la solicitud, **entonces** el backend responde 403.
 
@@ -295,7 +295,7 @@ La siguiente propuesta alinea las etiquetas existentes con las prioridades de la
 | #29 | Inglés, modo oscuro y modo adulto mayor | Should | `prioridad: media` | Mejora accesibilidad y alcance, pero no bloquea CP-01. |
 | #46 | Requerimientos funcionales y no funcionales | Must | `prioridad: alta` | Entregable académico y base del documento técnico. |
 
-**Nota:** #12 es la issue de este documento. Las issues cerradas de infraestructura y modelo de datos (#1, #2, #3, #5, #6, #8 y #9) son dependencias técnicas ya planificadas o completadas; no se re-priorizan aquí como trabajo pendiente.
+**Nota:** #12 es la issue de este documento. Las issues de infraestructura y modelo de datos #1, #2, #3, #5 y #6 están cerradas. Las issues #8 (servicio ASP.NET Core / ranking), asignada a Emanuel, y #9 (endpoint de reputación), asignada a Eider, siguen abiertas en el Sprint 1; se mantienen trazadas como trabajo pendiente y no se describen como completadas.
 
 ## 5. Fuera del alcance
 No se deben crear historias para funcionalidades excluidas del MVP. En particular: mapas interactivos, chat, notificaciones, seguir usuarios, favoritos, valorar perfiles, horarios o fechas de eventos, pagos, aplicación móvil nativa, traducción del contenido generado por usuarios, recuperación de contraseña, verificación de correo, inicio de sesión con Google y eliminación de cuenta.
