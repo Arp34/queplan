@@ -5,7 +5,7 @@ using QuePlan.Ranking.Api.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+builder.WebHost.UseUrls($"http://0.0.0:{port}");
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -16,10 +16,18 @@ builder.Services.AddControllers()
     {
         options.InvalidModelStateResponseFactory = context =>
         {
-            var mensajes = context.ModelState.Values
-                .SelectMany(v => v.Errors)
-                .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "JSON inválido o mal formado" : e.ErrorMessage)
-                .ToArray();
+            var esJsonMalFormado = context.ModelState.Any(kvp =>
+                kvp.Key == "$" ||
+                kvp.Key.Equals("request", StringComparison.OrdinalIgnoreCase) ||
+                kvp.Value?.Errors.Any(e => e.Exception != null) == true);
+
+            var mensajes = esJsonMalFormado
+                ? new[] { "JSON inválido o mal formado" }
+                : context.ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "JSON inválido o mal formado" : e.ErrorMessage)
+                    .Distinct()
+                    .ToArray();
 
             var errorResponse = new
             {
