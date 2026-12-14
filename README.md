@@ -102,6 +102,8 @@ https://github.com/users/Arp34/projects/4
 | [docs/scrum/](docs/scrum/README.md) | Roles, sprints, ceremonias y actas |
 | [docs/pruebas/](docs/pruebas/README.md) | Casos de prueba, evidencias y registro de errores |
 | [docs/uso-de-ia.md](docs/uso-de-ia.md) | Registro del uso de IA en el desarrollo |
+| [docs/historias-de-usuario.md](docs/historias-de-usuario.md) | Historias, criterios de aceptación, prioridades MoSCoW y trazabilidad a issues |
+| [docs/producto.md](docs/producto.md) | Problema, usuarios, propuesta de valor, alcance y definición del MVP |
 
 
 ## Diseño UI/UX y prototipo
