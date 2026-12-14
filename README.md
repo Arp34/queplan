@@ -106,14 +106,17 @@ https://github.com/users/Arp34/projects/4
 
 ## Diseño UI/UX y prototipo
 
-- **Prototipo interactivo y mockups en Figma:** [QuéPlan - Mockups MVP](https://www.figma.com/design/wh7wbr9MQFJBmPdmrQ9T3V) (página `02 - Mobile y Prototipo`, incluyendo vistas móviles, escritorio, modo oscuro y estados de carga, vacío y error).
-- **Capturas de referencia en el repositorio:** `./docs/mockups/`
+- **Prototipo interactivo y mockups en Figma:** [QuéPlan - Mockups MVP](https://www.figma.com/design/wh7wbr9MQFJBmPdmrQ9T3V) (páginas `02 - Mobile y Prototipo` y `03 - Desktop y Dark Mode`, incluyendo vistas móviles, escritorio, modo oscuro y estados de carga, vacío y error).
+- **Capturas de referencia en el repositorio:** [`./docs/mockups/`](./docs/mockups/)
 
 | Pantalla / Vista | Captura |
 | --- | --- |
-| Feed móvil | `./docs/mockups/feed-mobile.png` |
-| Moderación de reportes (móvil) | `./docs/mockups/moderacion-reportes-mobile.png` |
-| Editar plan (móvil) | `./docs/mockups/editar-plan-mobile.png` |
+| Feed móvil | [feed-mobile.png](./docs/mockups/feed-mobile.png) |
+| Moderación de reportes (móvil) | [moderacion-reportes-mobile.png](./docs/mockups/moderacion-reportes-mobile.png) |
+| Editar plan (móvil) | [editar-plan-mobile.png](./docs/mockups/editar-plan-mobile.png) |
+| Mi perfil (móvil) | [mi-perfil-mobile.png](./docs/mockups/mi-perfil-mobile.png) |
+| Perfil público (móvil) | [perfil-publico-mobile.png](./docs/mockups/perfil-publico-mobile.png) |
+| Feed principal (escritorio) | [feed-desktop.png](./docs/mockups/feed-desktop.png) |
 
 ## Equipo
 
