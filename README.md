@@ -102,6 +102,7 @@ https://github.com/users/Arp34/projects/4
 | [docs/scrum/](docs/scrum/README.md) | Roles, sprints, ceremonias y actas |
 | [docs/pruebas/](docs/pruebas/README.md) | Casos de prueba, evidencias y registro de errores |
 | [docs/uso-de-ia.md](docs/uso-de-ia.md) | Registro del uso de IA en el desarrollo |
+| [docs/requerimientos.md](docs/requerimientos.md) | Requerimientos funcionales y no funcionales del MVP y criterios de verificación. |
 
 ## Equipo
 
