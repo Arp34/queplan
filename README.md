@@ -127,7 +127,7 @@ https://github.com/users/Arp34/projects/4
 | Axel | Scrum Master · Backend (NestJS) · DevOps · Base y diseño del frontend | [@Arp34](https://github.com/Arp34) |
 | Luis | Frontend (React) | [luismasuarezsevilla-bit](https://github.com/luismasuarezsevilla-bit) |
 | Juan Gómez | Product Owner · Backend (NestJS) | [jgmez9](https://github.com/jgmez9) |
-| Sebastián Maza | Backend (NestJS) · Búsqueda IA · QA y documentación | [mazsebastian01](https://github.com/mazsebastian01) |
+| Sebastián Maz | Backend (NestJS) · Búsqueda IA · QA y documentación | [mazsebastian01](https://github.com/mazsebastian01) |
 | Emanuel | Servicio C# (ranking) · Frontend | [loboalfa2016](https://github.com/loboalfa2016) |
 | Eider | Servicio C# (reputación) · Frontend | [eider0506](https://github.com/eider0506) |
 
