@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QuePlan.Ranking.Api/QuePlan.Ranking.Api.csproj" />
+    <Project Path="src/QuePlan.Ranking.Domain/QuePlan.Ranking.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QuePlan.Ranking.Tests/QuePlan.Ranking.Tests.csproj" />
+  </Folder>
+</Solution>
