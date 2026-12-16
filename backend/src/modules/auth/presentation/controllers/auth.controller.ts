@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -12,14 +13,17 @@ import {
 import { ConfigService } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
@@ -35,12 +39,23 @@ import { RegistrarUsuarioDto } from '../dto/registrar-usuario.dto';
 import { IniciarSesionDto } from '../dto/iniciar-sesion.dto';
 
 import { UsuarioRegistradoResponseDto } from '../dto/usuario-registrado.response.dto';
-import { IniciarSesionResponseDto } from '../dto/iniciar-sesion.response.dto';
+import {
+  IniciarSesionResponseDto,
+  UsuarioSesionResponseDto,
+} from '../dto/iniciar-sesion.response.dto';
+
+import { CerrarSesionUseCase } from '../../application/use-cases/cerrar-sesion.use-case';
+import { ObtenerUsuarioActualUseCase } from '../../application/use-cases/obtener-usuario-actual.use-case';
+
+import { UsuarioActual } from '../../../../shared/auth/decorators/usuario-actual.decorator';
+import type { UsuarioAutenticado } from '../../../../shared/auth/interfaces/usuario-autenticado.interface';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
+    private readonly cerrarSesionUseCase: CerrarSesionUseCase,
+    private readonly obtenerUsuarioActualUseCase: ObtenerUsuarioActualUseCase,
     private readonly registrarUsuario: RegistrarUsuarioUseCase,
     private readonly iniciarSesionUseCase: IniciarSesionUseCase,
     private readonly renovarSesionUseCase: RenovarSesionUseCase,
@@ -138,7 +153,36 @@ export class AuthController {
       throw error;
     }
   }
+  @Public()
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Cerrar sesión' })
+  @ApiNoContentResponse({ description: 'Sesión cerrada correctamente' })
+  async cerrarSesion(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    const refreshToken: unknown = request.cookies?.refresh_token;
 
+    await this.cerrarSesionUseCase.execute(
+      typeof refreshToken === 'string' ? refreshToken : undefined,
+    );
+
+    this.limpiarCookie(response);
+  }
+
+  @Get('me')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtener el usuario autenticado' })
+  @ApiOkResponse({
+    description: 'Información del usuario actual',
+    type: UsuarioSesionResponseDto,
+  })
+  obtenerUsuarioActual(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+  ): Promise<UsuarioSesionResponseDto> {
+    return this.obtenerUsuarioActualUseCase.execute(usuario.id);
+  }
   private establecerCookie(response: Response, token: string): void {
     response.cookie('refresh_token', token, {
       httpOnly: true,

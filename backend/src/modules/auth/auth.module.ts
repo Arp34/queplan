@@ -18,10 +18,21 @@ import { Sha256RefreshTokenHasherAdapter } from './infrastructure/adapters/sha25
 import { AuthController } from './presentation/controllers/auth.controller';
 import { RenovarSesionUseCase } from './application/use-cases/renovar-sesion.use-case';
 
+import { APP_GUARD } from '@nestjs/core';
+import { PassportModule } from '@nestjs/passport';
+
+import { CerrarSesionUseCase } from './application/use-cases/cerrar-sesion.use-case';
+import { ObtenerUsuarioActualUseCase } from './application/use-cases/obtener-usuario-actual.use-case';
+
+import { JwtAccessStrategy } from './infrastructure/strategies/jwt-access.strategy';
+import { JwtAuthGuard } from '../../shared/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../shared/auth/guards/roles.guard';
+
 @Module({
   imports: [
     UsuariosModule,
     JwtModule.register({}),
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     ThrottlerModule.forRoot([
       {
         ttl: 60_000,
@@ -34,6 +45,11 @@ import { RenovarSesionUseCase } from './application/use-cases/renovar-sesion.use
     RegistrarUsuarioUseCase,
     IniciarSesionUseCase,
     RenovarSesionUseCase,
+    CerrarSesionUseCase,
+    ObtenerUsuarioActualUseCase,
+    JwtAccessStrategy,
+    JwtAuthGuard,
+    RolesGuard,
     {
       provide: PASSWORD_HASHER,
       useClass: BcryptPasswordHasherAdapter,
@@ -46,6 +62,20 @@ import { RenovarSesionUseCase } from './application/use-cases/renovar-sesion.use
       provide: REFRESH_TOKEN_HASHER,
       useClass: Sha256RefreshTokenHasherAdapter,
     },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
   ],
+
+  exports: [RolesGuard],
 })
 export class AuthModule {}
