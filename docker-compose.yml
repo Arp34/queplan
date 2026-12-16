@@ -40,6 +40,7 @@ services:
       db:
         condition: service_healthy # espera a que PostgreSQL acepte conexiones
 
+<<<<<<< Updated upstream
   ranking:
     build: ./ranking
     container_name: queplan-ranking
@@ -57,6 +58,24 @@ services:
       retries: 5
 
   # frontend:  → lo agrega el issue #10 (Vite, puerto 5173)
+=======
+  # ranking:   → lo agrega el issue #8 (ASP.NET Core, puerto 8080)
+  frontend:
+    image: node:24-alpine
+    container_name: queplan-frontend
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_API_PROXY: http://backend:3000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - backend
+>>>>>>> Stashed changes
 
 volumes:
   queplan-db-data:
+  frontend-node-modules:
