@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using QuePlan.Ranking.Api.Dtos;
+using QuePlan.Ranking.Domain;
 
 namespace QuePlan.Ranking.Api.Controllers;
 
@@ -10,15 +11,24 @@ public class RankingController : ControllerBase
     [HttpPost]
     public ActionResult<RankingResponseDto> CalcularRanking([FromBody] RankingRequestDto request)
     {
-        var resultadosEjemplo = new List<PlanResultadoDto>
-        {
-            new(Guid.Parse("0a000000-0000-4000-8000-00000000000a"), 4.1667, 4.1667, 0),
-            new(Guid.Parse("0b000000-0000-4000-8000-00000000000b"), 4.5333, 4.5333, 0),
-            new(Guid.Parse("0c000000-0000-4000-8000-00000000000c"), 4.5, 4.0, 0.5),
-            new(Guid.Parse("0d000000-0000-4000-8000-00000000000d"), 3.5833, 3.3333, 0.25),
-            new(Guid.Parse("0e000000-0000-4000-8000-00000000000e"), 4.0, 4.0, 0)
-        };
+        var planesDominio = request.Planes!
+            .Select(p => new DatosPlanRanking(
+                p.Id!.Value,
+                p.Promedio,
+                p.Votos!.Value,
+                p.PublicadoEn!.Value))
+            .ToList();
 
-        return Ok(new RankingResponseDto(resultadosEjemplo));
+        var resultadosDominio = RankingCalculator.Calcular(
+            request.M!.Value,
+            request.C!.Value,
+            request.Ahora!.Value,
+            planesDominio);
+
+        var resultadosDto = resultadosDominio
+            .Select(r => new PlanResultadoDto(r.Id, r.Puntaje, r.Bayes, r.Novedad))
+            .ToList();
+
+        return Ok(new RankingResponseDto(resultadosDto));
     }
 }

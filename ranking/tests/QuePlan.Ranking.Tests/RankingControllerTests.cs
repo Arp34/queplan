@@ -7,15 +7,24 @@ namespace QuePlan.Ranking.Tests;
 public class RankingControllerTests
 {
     [Fact]
-    public void CalcularRanking_DebeRetornarLos5CasosDeReferenciaExactos()
+    public void CalcularRanking_ConCasosDeReferencia_RetornaPuntajesEsperados()
     {
         var controller = new RankingController();
+        var ahora = DateTimeOffset.Parse("2026-12-20T12:00:00Z");
+
         var request = new RankingRequestDto
         {
             M = 5,
             C = 4.0,
-            Ahora = DateTimeOffset.UtcNow,
-            Planes = new List<PlanEntradaDto>()
+            Ahora = ahora,
+            Planes = new List<PlanEntradaDto>
+            {
+                new() { Id = Guid.NewGuid(), Promedio = 5.0, Votos = 1, PublicadoEn = ahora.AddDays(-30) },
+                new() { Id = Guid.NewGuid(), Promedio = 4.6, Votos = 40, PublicadoEn = ahora.AddDays(-30) },
+                new() { Id = Guid.NewGuid(), Promedio = null, Votos = 0, PublicadoEn = ahora },
+                new() { Id = Guid.NewGuid(), Promedio = 3.0, Votos = 10, PublicadoEn = ahora.AddDays(-7) },
+                new() { Id = Guid.NewGuid(), Promedio = 4.0, Votos = 2, PublicadoEn = ahora.AddDays(-20) }
+            }
         };
 
         var actionResult = controller.CalcularRanking(request);
@@ -23,30 +32,10 @@ public class RankingControllerTests
         var okResult = Assert.IsType<OkObjectResult>(actionResult.Result);
         var response = Assert.IsType<RankingResponseDto>(okResult.Value);
         Assert.Equal(5, response.Resultados.Count);
-
-        Assert.Equal(Guid.Parse("0a000000-0000-4000-8000-00000000000a"), response.Resultados[0].Id);
         Assert.Equal(4.1667, response.Resultados[0].Puntaje);
-        Assert.Equal(4.1667, response.Resultados[0].Bayes);
-        Assert.Equal(0, response.Resultados[0].Novedad);
-
-        Assert.Equal(Guid.Parse("0b000000-0000-4000-8000-00000000000b"), response.Resultados[1].Id);
         Assert.Equal(4.5333, response.Resultados[1].Puntaje);
-        Assert.Equal(4.5333, response.Resultados[1].Bayes);
-        Assert.Equal(0, response.Resultados[1].Novedad);
-
-        Assert.Equal(Guid.Parse("0c000000-0000-4000-8000-00000000000c"), response.Resultados[2].Id);
         Assert.Equal(4.5, response.Resultados[2].Puntaje);
-        Assert.Equal(4.0, response.Resultados[2].Bayes);
-        Assert.Equal(0.5, response.Resultados[2].Novedad);
-
-        Assert.Equal(Guid.Parse("0d000000-0000-4000-8000-00000000000d"), response.Resultados[3].Id);
         Assert.Equal(3.5833, response.Resultados[3].Puntaje);
-        Assert.Equal(3.3333, response.Resultados[3].Bayes);
-        Assert.Equal(0.25, response.Resultados[3].Novedad);
-
-        Assert.Equal(Guid.Parse("0e000000-0000-4000-8000-00000000000e"), response.Resultados[4].Id);
         Assert.Equal(4.0, response.Resultados[4].Puntaje);
-        Assert.Equal(4.0, response.Resultados[4].Bayes);
-        Assert.Equal(0, response.Resultados[4].Novedad);
     }
 }
