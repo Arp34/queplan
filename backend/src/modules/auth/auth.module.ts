@@ -66,13 +66,10 @@ import { RolesGuard } from '../../shared/auth/guards/roles.guard';
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
     },
+    // El orden importa: primero se identifica al usuario (JWT) y después se comprueba su rol.
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: JwtAuthGuard,
     },
   ],
 

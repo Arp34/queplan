@@ -2,7 +2,10 @@
 // El issue #17 le agrega el estado del servicio C#.
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Public } from '../auth/decorators/public.decorator';
 
+// Pública: Docker y Caddy la consultan sin token (si pidiera token, el contenedor quedaría «unhealthy»).
+@Public()
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
