@@ -44,7 +44,6 @@ services:
       db:
         condition: service_healthy # espera a que PostgreSQL acepte conexiones
 
-<<<<<<< Updated upstream
   ranking:
     build: ./ranking
     container_name: queplan-ranking
@@ -61,9 +60,7 @@ services:
       start_period: 15s
       retries: 5
 
-  # frontend:  → lo agrega el issue #10 (Vite, puerto 5173)
-=======
-  # ranking:   → lo agrega el issue #8 (ASP.NET Core, puerto 8080)
+  # Vite en modo desarrollo; dentro de Docker el backend se llama `backend`
   frontend:
     image: node:24-alpine
     container_name: queplan-frontend
@@ -78,7 +75,6 @@ services:
       - frontend-node-modules:/app/node_modules
     depends_on:
       - backend
->>>>>>> Stashed changes
 
 volumes:
   queplan-db-data:
