@@ -1,66 +1,22 @@
 # Servicio de Ranking y Reputación (`ranking`)
 
-Microservicio sin estado y sin base de datos desarrollado en **ASP.NET Core (.NET 10)** encargado de calcular el puntaje de los planes (`POST /ranking`) y el nivel de reputación de los usuarios (`POST /reputacion`), siguiendo el contrato definido en [`docs/contrato-csharp.yaml`](../docs/contrato-csharp.yaml).
+Microservicio sin estado y sin base de datos desarrollado en **ASP.NET Core (.NET 10)** encargado de calcular el puntaje de los planes (`POST /ranking`) y el nivel de reputación de los usuarios (`POST /reputacion`), siguiendo el contrato definido en [`docs/contrato-csharp.yaml`](../docs/contrato-csharp.yaml) y las fórmulas de [`docs/reglas-de-negocio.md`](../docs/reglas-de-negocio.md).
 
 ## Estructura del proyecto
 
-```text
-ranking/
-├── global.json                 # Fija el SDK de .NET 10
-├── QuePlan.Ranking.slnx        # Solución principal
-├── Dockerfile                  # Imagen multi-etapa (build + runtime con curl y sin root)
-├── .dockerignore
-├── .env.example                # Plantilla de variables de entorno locales
-├── src/
-│   ├── QuePlan.Ranking.Api/    # Program.cs, controllers, DTOs, validaciones y middleware X-Api-Key
-│   └── QuePlan.Ranking.Domain/ # Lógica pura de cálculo (sin dependencias HTTP)
-└── tests/
-    └── QuePlan.Ranking.Tests/  # Pruebas unitarias y de validación con xUnit
-```
+- `global.json` y `QuePlan.Ranking.slnx`: solución fijada en .NET 10.
+- `Dockerfile`, `.dockerignore` y `.env.example`: imagen multi-etapa con `curl` y ejecución sin privilegios de `root`.
+- `src/QuePlan.Ranking.Api/`: controladores, DTOs con validación y middleware `X-Api-Key`.
+- `src/QuePlan.Ranking.Domain/`: cálculo puro del ranking (`RankingCalculator`, `DatosPlanRanking`, `ResultadoPlanRanking`) sin dependencias externas.
+- `tests/QuePlan.Ranking.Tests/`: pruebas unitarias en xUnit (casos de referencia A–E, lista vacía, lote de 1000 planes y validaciones).
 
-## Requisitos y variables de entorno
+## Ejecución y pruebas
 
-- **.NET SDK 10** (o Docker / Docker Compose).
-- Variables configuradas en el `.env` de la raíz (ver [`ranking/.env.example`](.env.example) y [`.env.example`](../.env.example)):
-  - `PORT` (opcional, por defecto `8080`): puerto donde escucha Kestrel (`http://0.0.0`).
-  - `RANKING_API_KEY` (obligatoria): clave compartida con NestJS enviada en el header `X-Api-Key`.
+1. **En local:** `RANKING_API_KEY=queplan_ranking_local_key dotnet run --project ranking/src/QuePlan.Ranking.Api` (puerto `8080` por defecto).
+2. **Con Docker Compose:** `docker compose up -d --build ranking`.
+3. **Pruebas unitarias:** `dotnet test ranking`.
 
-## Ejecución en local (sin Docker)
+## Endpoints
 
-```bash
-cd ranking
-export RANKING_API_KEY=queplan_ranking_local_key
-dotnet run --project src/QuePlan.Ranking.Api
-```
-
-El servicio quedará disponible en `http://localhost:8080`.
-
-## Ejecución con Docker Compose
-
-Desde la raíz del repositorio (`queplan/`):
-
-```bash
-docker compose up -d --build ranking
-```
-
-El contenedor incluye `curl` en la imagen de ejecución para que el `healthcheck` de Docker Compose verifique `/health` automáticamente y reporte estado `healthy`.
-
-## Pruebas unitarias
-
-```bash
-cd ranking
-dotnet test
-```
-
-Incluye **10 pruebas unitarias en xUnit** que cubren:
-- Respuesta `200 OK` en `GET /health`.
-- Seguridad del middleware `X-Api-Key` (`401 Unauthorized` con formato `Error` estándar cuando falta o no coincide la clave, y acceso público en `/health`).
-- Respuesta de los 5 casos de referencia del contrato en `POST /ranking`.
-- Validaciones de entrada (`400 Bad Request` con formato `Error` y mensajes en español, incluyendo rechazo de JSON mal formado sin exponer detalles internos).
-
-## Endpoints disponibles (Issue #8)
-
-| Método | Ruta | Autenticación | Descripción |
-|---|---|---|---|
-| `GET` | `/health` | Pública (sin API key) | Verifica que el servicio esté activo (`{"status":"ok"}`). |
-| `POST` | `/ranking` | Header `X-Api-Key` | Valida la entrada (`400 Bad Request` si falla) y retorna los 5 casos de referencia del contrato OpenAPI. |
+- `GET /health`: público, responde `{"status":"ok"}`.
+- `POST /ranking`: requiere `X-Api-Key`, valida la entrada (`400 Bad Request` con formato `Error` si falla) y calcula `bayes`, `novedad` y `puntaje` redondeados a 4 decimales (`MidpointRounding.AwayFromZero`).
