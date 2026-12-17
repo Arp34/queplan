@@ -6,3 +6,7 @@
 *.jpeg binary
 *.webp binary
 *.pdf binary
+
+# Cada PR añade su fila al final del registro de IA: al fusionar, Git conserva las filas de
+# ambas ramas en vez de marcar conflicto. Solo vale para filas nuevas; no editar filas ajenas.
+docs/uso-de-ia.md merge=union
