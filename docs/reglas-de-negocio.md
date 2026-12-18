@@ -94,6 +94,7 @@ Los catálogos se exponen en `GET /api/categorias`, `GET /api/zonas` y `GET /api
 - Se reporta un **plan** o un **comentario** con un `motivo`: `spam`, `ofensivo`, `informacion_falsa` u `otro`. El `detalle` es opcional (máximo 300 caracteres) y obligatorio si el motivo es `otro`.
 - Un usuario no puede reportar dos veces lo mismo (responde **409**). No se puede reportar contenido propio.
 - Estados: `pendiente` → `confirmado` (el contenido pasa a oculto) o `descartado`.
+- Al confirmar un reporte, los demás reportes `pendiente` del mismo contenido también pasan a `confirmado`. Los `descartado` no cambian.
 - El admin puede restaurar un contenido oculto.
 - Los reportes confirmados de los últimos 30 días cuentan para la reputación del autor.
 
