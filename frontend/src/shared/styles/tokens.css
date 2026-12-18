@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light;
+
+  /* Superficies */
+  --surface: #ffffff;
+  --surface-alt: #fff7f2;
+
+  /* Contenido */
+  --content: #172033;
+  --content-muted: #687386;
+  --content-inverse: #ffffff;
+
+  /* Colores principales */
+  --primary: #0d4d5c;
+  --accent: #e8552b;
+
+  /* Estados */
+  --border: #f0e7e1;
+  --danger: #dc2626;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Superficies */
+  --surface: #172033;
+  --surface-alt: #202c40;
+
+  /* Contenido */
+  --content: #f8fafc;
+  --content-muted: #aab4c3;
+  --content-inverse: #172033;
+
+  /* Colores principales */
+  --primary: #55a6b8;
+  --accent: #ff865f;
+
+  /* Estados */
+  --border: #3b475b;
+  --danger: #f87171;
+}
+
+/* Accesibilidad */
+html.senior {
+  font-size: 125%;
+}
+
+/* Transiciones de tema */
+body,
+button,
+input,
+textarea,
+select {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  button,
+  input,
+  textarea,
+  select {
+    transition: none;
+  }
+}

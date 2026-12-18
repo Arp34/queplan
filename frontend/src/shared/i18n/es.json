@@ -1,0 +1,71 @@
+{
+  "brand": {
+    "name": "QuéPlan",
+    "pageTitle": "QuéPlan | Descubre Barranquilla",
+    "tagline": "Barranquilla se vive. Las experiencias se comparten."
+  },
+  "navigation": {
+    "explore": "Explorar",
+    "categories": "Categorías",
+    "community": "Comunidad",
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "logout": "Cerrar sesión",
+    "search": "Buscar planes",
+    "searchPlaceholder": "¿Qué te gustaría hacer hoy?"
+  },
+  "search": {
+    "button": "Buscar planes",
+    "hint": "Prueba: «Un plan económico para ir en pareja»",
+    "tooShort": "Escribe al menos 3 caracteres para buscar.",
+    "title": "Buscar planes",
+    "description": "Explora experiencias de Barranquilla y sus alrededores.",
+    "query": "Búsqueda: {{query}}"
+  },
+  "home": {
+    "eyebrow": "DESCUBRE BARRANQUILLA",
+    "title": "Barranquilla se vive.",
+    "titleHighlight": "Las experiencias",
+    "titleEnd": "se comparten.",
+    "description": "Encuentra experiencias, descubre nuevos lugares y comparte esos planes que hacen especial cada momento.",
+    "sectionEyebrow": "EXPLORA A TU MANERA",
+    "categoriesTitle": "¿Qué se te antoja hacer?",
+    "categoriesDescription": "Encuentra experiencias según lo que más te gusta.",
+    "catalogStatus": "Catálogo conectado próximamente",
+    "categoriesPlaceholder": "Estamos preparando las categorías",
+    "categoriesPlaceholderDescription": "Las categorías oficiales se cargarán desde el catálogo de QuéPlan.",
+    "communityEyebrow": "DE LA COMUNIDAD",
+    "plansTitle": "Planes para descubrir",
+    "plansDescription": "Experiencias compartidas por personas de nuestra ciudad.",
+    "emptyTitle": "Pronto encontrarás nuevos planes aquí",
+    "emptyDescription": "Estamos preparando el espacio donde la comunidad compartirá sus mejores experiencias."
+  },
+  "pages": {
+    "planDetail": "Detalle del plan",
+    "createPlan": "Crear un plan",
+    "editPlan": "Editar un plan",
+    "userProfile": "Perfil de usuario",
+    "adminReports": "Reportes de la comunidad",
+    "register": "Crear cuenta",
+    "placeholder": "Esta pantalla estará disponible próximamente.",
+    "notFound": "No encontramos esa página.",
+    "forbidden": "No tienes permiso para ver esta página."
+  },
+  "auth": {
+    "loginTitle": "Iniciar sesión",
+    "loginDescription": "Ingresa tus credenciales para continuar.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "invalidCredentials": "El correo o la contraseña no son correctos.",
+    "loginError": "No pudimos iniciar sesión. Inténtalo de nuevo.",
+    "logoutError": "No pudimos cerrar la sesión en el servidor. Tu sesión local se cerró.",
+    "loadingSession": "Comprobando tu sesión…",
+    "sessionError": "No pudimos comprobar tu sesión. Recarga la página para volver a intentarlo."
+  },
+  "common": {
+    "loading": "Cargando…",
+    "backHome": "Volver al inicio",
+    "submit": "Enviar"
+  }
+}

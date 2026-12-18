@@ -9,10 +9,12 @@ import {
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { GlobalExceptionFilter } from './shared/http/global-exception.filter';
+import cookieParser from 'cookie-parser';
 
 export function configureApp(app: INestApplication, frontendUrl: string): void {
   app.setGlobalPrefix('api');
   app.use(helmet());
+  app.use(cookieParser());
   // Solo el frontend puede llamar a la API desde el navegador; `credentials` permite la cookie de sesión.
   app.enableCors({ origin: frontendUrl, credentials: true });
   app.useGlobalPipes(

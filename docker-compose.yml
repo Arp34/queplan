@@ -34,6 +34,14 @@ services:
       # Dentro de Docker, la base de datos se llama `db` (el nombre del servicio), no localhost
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Servicio C# de ranking (#17): dentro de Docker se llama `ranking`
+      RANKING_URL: http://ranking:8080
+      RANKING_API_KEY: ${RANKING_API_KEY:-}
+      RANKING_MODE: ${RANKING_MODE:-local} # pasa a http cuando el servicio #8 esté en este compose
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     depends_on:
@@ -56,7 +64,22 @@ services:
       start_period: 15s
       retries: 5
 
-  # frontend:  → lo agrega el issue #10 (Vite, puerto 5173)
+  # Vite en modo desarrollo; dentro de Docker el backend se llama `backend`
+  frontend:
+    image: node:24-alpine
+    container_name: queplan-frontend
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_API_PROXY: http://backend:3000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - backend
 
 volumes:
   queplan-db-data:
+  frontend-node-modules:
