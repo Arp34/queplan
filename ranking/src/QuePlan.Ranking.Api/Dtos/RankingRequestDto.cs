@@ -17,7 +17,7 @@ public class RankingRequestDto : IValidatableObject
 
     [Required(ErrorMessage = "planes es obligatorio")]
     [MaxLength(1000, ErrorMessage = "planes no puede tener más de 1000 elementos")]
-    public List<PlanEntradaDto>? Planes { get; set; }
+    public List<PlanEntradaDto?>? Planes { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -29,6 +29,12 @@ public class RankingRequestDto : IValidatableObject
         for (int i = 0; i < Planes.Count; i++)
         {
             var plan = Planes[i];
+            if (plan is null)
+            {
+                yield return new ValidationResult($"planes[{i}] no puede ser null", new[] { $"Planes[{i}]" });
+                continue;
+            }
+
             if (plan.PublicadoEn is not null && plan.PublicadoEn > Ahora)
             {
                 yield return new ValidationResult(
