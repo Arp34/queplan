@@ -2,9 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CatalogosModule } from './modules/catalogos/catalogos.module';
+import { RankingModule } from './modules/ranking/ranking.module';
+import { ReputacionModule } from './modules/reputacion/reputacion.module';
 import { validarEntorno, VariablesDeEntorno } from './shared/config/env.validation';
 import { opcionesTypeorm } from './shared/database/typeorm.options';
 import { HealthController } from './shared/health/health.controller';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -15,7 +18,10 @@ import { HealthController } from './shared/health/health.controller';
         opcionesTypeorm(config.get('DATABASE_URL', { infer: true })),
     }),
     // Cada módulo nuevo (auth, planes…) se registra aquí.
+    AuthModule,
     CatalogosModule,
+    RankingModule,
+    ReputacionModule,
   ],
   controllers: [HealthController],
 })
