@@ -1,26 +1,14 @@
-// MÓDULO de reputación (#17). Reutiliza el cliente HTTP del módulo de ranking: un solo lugar
-// habla con el servicio C#.
+// MÓDULO de reputación (#17). Usa el cliente compartido del servicio C# (shared/servicio-calculo):
+// un solo lugar habla con C#.
 import { Module } from '@nestjs/common';
-import { RankingModule } from '../ranking/ranking.module';
-import { DATOS_REPUTACION_PORT } from './application/ports/datos-reputacion.port';
-import { REPUTACION_PORT } from './application/ports/reputacion.port';
-import { RecalcularNivelesUseCase } from './application/use-cases/recalcular-niveles.use-case';
-import {
-  HttpReputacionAdapter,
-  LocalReputacionAdapter,
-  ReputacionConRespaldoAdapter,
-} from './infrastructure/adapters/reputacion.adapters';
-import { TypeormDatosReputacionRepository } from './infrastructure/persistence/typeorm-datos-reputacion.repository';
+import { ServicioCalculoModule } from '../../shared/servicio-calculo/servicio-calculo.module';
+import { ReputacionClient } from './clients/reputacion.client';
+import { ReputacionRepository } from './reputacion.repository';
+import { ReputacionService } from './reputacion.service';
 
 @Module({
-  imports: [RankingModule],
-  providers: [
-    HttpReputacionAdapter,
-    LocalReputacionAdapter,
-    { provide: REPUTACION_PORT, useClass: ReputacionConRespaldoAdapter },
-    { provide: DATOS_REPUTACION_PORT, useClass: TypeormDatosReputacionRepository },
-    RecalcularNivelesUseCase,
-  ],
-  exports: [RecalcularNivelesUseCase],
+  imports: [ServicioCalculoModule],
+  providers: [ReputacionService, ReputacionRepository, ReputacionClient],
+  exports: [ReputacionService],
 })
 export class ReputacionModule {}

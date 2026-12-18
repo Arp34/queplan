@@ -23,7 +23,7 @@ Navegador ──► AWS Lightsail · una instancia con Docker Compose
             Caddy (HTTPS) ── sirve la SPA de React
                  │  /api/* (mismo dominio)
                  ▼
-            NestJS (Clean Architecture) ──► PostgreSQL (contenedor)
+            NestJS (modular por capas) ──► PostgreSQL (contenedor)
                  │            │             └► Cloudinary: fotos
                  │            └──► Proveedor de IA (solo frase → filtros)
                  ▼  REST + X-Api-Key (red interna)

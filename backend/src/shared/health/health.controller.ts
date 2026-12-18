@@ -1,15 +1,12 @@
 // GET /api/health: lo usan Docker y el servidor para saber si la API está viva.
 // Siempre responde 200 mientras la API viva: si C# está caído, la API sigue funcionando con el
 // cálculo local, así que solo se informa en `ranking` (issue #17).
-import { Controller, Get, Inject } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/decorators/public.decorator';
-import {
-  SERVICIO_CALCULO_PORT,
-  type ServicioCalculoPort,
-} from '../../modules/ranking/application/ports/servicio-calculo.port';
 import { ModoRanking, VariablesDeEntorno } from '../config/env.validation';
+import { ServicioCalculoClient } from '../servicio-calculo/servicio-calculo.client';
 
 export type EstadoRanking = 'ok' | 'caido' | 'local';
 
@@ -19,7 +16,7 @@ export type EstadoRanking = 'ok' | 'caido' | 'local';
 @Controller('health')
 export class HealthController {
   constructor(
-    @Inject(SERVICIO_CALCULO_PORT) private readonly servicioCalculo: ServicioCalculoPort,
+    private readonly servicioCalculo: ServicioCalculoClient,
     private readonly config: ConfigService<VariablesDeEntorno, true>,
   ) {}
 

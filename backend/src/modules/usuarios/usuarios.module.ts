@@ -1,18 +1,13 @@
+// MÓDULO: junta las piezas de usuarios y exporta solo el service.
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
-import { USUARIO_REPOSITORY } from './application/ports/usuario-repository.port';
-import { UsuarioEntity } from './infrastructure/persistence/usuario.entity';
-import { TypeormUsuarioRepository } from './infrastructure/persistence/typeorm-usuario.repository';
+import { UsuarioEntity } from './entities/usuario.entity';
+import { UsuariosRepository } from './usuarios.repository';
+import { UsuariosService } from './usuarios.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([UsuarioEntity])],
-  providers: [
-    {
-      provide: USUARIO_REPOSITORY,
-      useClass: TypeormUsuarioRepository,
-    },
-  ],
-  exports: [USUARIO_REPOSITORY],
+  providers: [UsuariosService, UsuariosRepository],
+  exports: [UsuariosService],
 })
 export class UsuariosModule {}

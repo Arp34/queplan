@@ -1,24 +1,16 @@
-// MÓDULO: conecta las piezas. Aquí, y solo aquí, se dice qué implementación cumple cada puerto.
+// MÓDULO: junta las piezas del módulo (controller, service, repository) y decide qué se comparte.
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CATALOGO_REPOSITORY } from './application/ports/catalogo-repository.port';
-import { ListarCatalogoUseCase } from './application/use-cases/listar-catalogo.use-case';
-import {
-  CategoriaEntity,
-  IdealParaEntity,
-  ZonaEntity,
-} from './infrastructure/persistence/catalogo.entity';
-import { TypeormCatalogoRepository } from './infrastructure/persistence/typeorm-catalogo.repository';
-import { CatalogosController } from './presentation/controllers/catalogos.controller';
+import { CatalogosController } from './catalogos.controller';
+import { CatalogosRepository } from './catalogos.repository';
+import { CatalogosService } from './catalogos.service';
+import { CategoriaEntity, IdealParaEntity, ZonaEntity } from './entities/catalogo.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([CategoriaEntity, ZonaEntity, IdealParaEntity])],
   controllers: [CatalogosController],
-  providers: [
-    ListarCatalogoUseCase,
-    { provide: CATALOGO_REPOSITORY, useClass: TypeormCatalogoRepository },
-  ],
-  // Otros módulos (planes, búsqueda) usan el caso de uso, nunca el repositorio (regla 3).
-  exports: [ListarCatalogoUseCase],
+  providers: [CatalogosService, CatalogosRepository],
+  // Otros módulos (planes, búsqueda) usan el service, nunca el repository.
+  exports: [CatalogosService],
 })
 export class CatalogosModule {}
