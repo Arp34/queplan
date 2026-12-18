@@ -21,7 +21,7 @@ public class RankingValidationTests
             M = 0,
             C = 6.0,
             Ahora = null,
-            Planes = new List<PlanEntradaDto>()
+            Planes = new List<PlanEntradaDto?>()
         };
 
         var errores = ValidarObjeto(requestInvalido);
@@ -73,7 +73,7 @@ public class RankingValidationTests
             M = 5,
             C = 4.0,
             Ahora = ahora,
-            Planes = new List<PlanEntradaDto>
+            Planes = new List<PlanEntradaDto?>
             {
                 new()
                 {
@@ -88,5 +88,21 @@ public class RankingValidationTests
         var errores = ValidarObjeto(requestInvalido);
 
         Assert.Contains(errores, e => e.ErrorMessage!.Contains("no puede ser posterior a ahora"));
+    }
+
+    [Fact]
+    public void RankingRequest_ConPlanNullEnLista_DebeFallarValidacion()
+    {
+        var requestInvalido = new RankingRequestDto
+        {
+            M = 5,
+            C = 4.0,
+            Ahora = DateTimeOffset.UtcNow,
+            Planes = new List<PlanEntradaDto?> { null }
+        };
+
+        var errores = ValidarObjeto(requestInvalido);
+
+        Assert.Contains(errores, e => e.ErrorMessage!.Contains("planes[0] no puede ser null"));
     }
 }

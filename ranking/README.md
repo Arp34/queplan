@@ -10,6 +10,13 @@ Microservicio sin estado y sin base de datos desarrollado en **ASP.NET Core (.NE
 - `src/QuePlan.Ranking.Domain/`: cálculo puro del ranking (`RankingCalculator`, `DatosPlanRanking`, `ResultadoPlanRanking`) sin dependencias externas.
 - `tests/QuePlan.Ranking.Tests/`: pruebas unitarias en xUnit (casos de referencia A–E, lista vacía, lote de 1000 planes y validaciones).
 
+## Requisitos y variables de entorno
+
+- **.NET SDK 10** (o Docker / Docker Compose).
+- Variables configuradas en el `.env` de la raíz (ver [`ranking/.env.example`](.env.example) y [`.env.example`](../.env.example)):
+  - `RANKING_API_KEY` (**obligatoria**): clave compartida con NestJS enviada en el header `X-Api-Key`.
+  - `PORT` (opcional, por defecto `8080`): puerto donde escucha Kestrel (`http://0.0.0`).
+
 ## Ejecución y pruebas
 
 1. **En local:** `RANKING_API_KEY=queplan_ranking_local_key dotnet run --project ranking/src/QuePlan.Ranking.Api` (puerto `8080` por defecto).
