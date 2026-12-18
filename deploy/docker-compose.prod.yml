@@ -1,0 +1,82 @@
+# Producción en Lightsail. Las imágenes se compilan en GitHub Actions y se publican en GHCR:
+# el servidor solo hace `docker compose pull && docker compose up -d` (con 2 GB de RAM no se compila aquí).
+# Solo `web` publica puertos; backend, ranking y db quedan en la red interna de Docker.
+
+name: queplan
+
+services:
+  web:
+    image: ghcr.io/arp34/queplan-frontend:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - caddy-data:/data # certificados: si se pierden, Let's Encrypt puede limitar las renovaciones
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    image: ghcr.io/arp34/queplan-backend:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      FRONTEND_URL: https://${DOMINIO}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      RANKING_URL: http://ranking:8080
+      RANKING_API_KEY: ${RANKING_API_KEY}
+      RANKING_MODE: ${RANKING_MODE:-http}
+      IA_PROVIDER: ${IA_PROVIDER:-fake}
+      IA_API_KEY: ${IA_API_KEY:-}
+      IA_BASE_URL: ${IA_BASE_URL:-}
+      IA_MODEL: ${IA_MODEL:-}
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      ranking:
+        condition: service_healthy
+
+  ranking:
+    image: ghcr.io/arp34/queplan-ranking:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      RANKING_API_KEY: ${RANKING_API_KEY}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 5
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: UTC
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
