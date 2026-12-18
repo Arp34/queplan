@@ -4,6 +4,7 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Public } from '../auth/decorators/public.decorator';
 import {
   SERVICIO_CALCULO_PORT,
   type ServicioCalculoPort,
@@ -12,6 +13,8 @@ import { ModoRanking, VariablesDeEntorno } from '../config/env.validation';
 
 export type EstadoRanking = 'ok' | 'caido' | 'local';
 
+// Pública: Docker y Caddy la consultan sin token (si pidiera token, el contenedor quedaría «unhealthy»).
+@Public()
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
