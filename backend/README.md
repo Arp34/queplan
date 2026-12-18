@@ -1,6 +1,6 @@
 # backend
 
-API principal de QuéPlan en **NestJS 11** con Clean Architecture. Es el único dueño de la base de datos.
+API principal de QuéPlan en **NestJS 11** con arquitectura modular por capas (controller → service → repository). Es el único dueño de la base de datos.
 Reglas de estructura: [docs/convenciones.md](../docs/convenciones.md#4-backend-nestjs-clean-architecture).
 
 ## Correrlo
@@ -34,19 +34,21 @@ Las migraciones se aplican solas al arrancar.
 
 ## Cómo crear un módulo nuevo
 
-Copia la forma de `src/modules/catalogos/` (cada carpeta explica su papel en un comentario):
+Copia la forma de `src/modules/catalogos/` (cada archivo explica su papel en un comentario):
 
 ```
 modules/<modulo>/
-├── domain/                      # tipos y reglas puras
-├── application/ports/           # interfaces que necesita el caso de uso
-├── application/use-cases/       # una acción por archivo + su .spec.ts
-├── infrastructure/persistence/  # entidades (*.entity.ts) y repositorios TypeORM
-├── infrastructure/adapters/     # clientes HTTP externos
-├── presentation/controllers/
-├── presentation/dto/
-└── <modulo>.module.ts           # conecta cada puerto con su implementación
+├── <modulo>.module.ts       # junta las piezas y exporta el service (nunca el repository)
+├── <modulo>.controller.ts   # rutas: valida con DTO y llama al service
+├── <modulo>.service.ts      # lógica de negocio y permisos + su .spec.ts
+├── <modulo>.repository.ts   # consultas a la base de datos
+├── <modulo>.rules.ts        # solo si hay reglas puras (fórmulas) + su .spec.ts
+├── entities/                # *.entity.ts
+├── dto/                     # DTOs con class-validator y Swagger
+└── clients/                 # solo si llama a un servicio externo
 ```
+
+Las reglas completas están en [docs/convenciones.md §4](../docs/convenciones.md).
 
 Luego regístralo en `src/app.module.ts`. Si agregaste o cambiaste entidades, genera la migración y pruébala con `migration:run` y `migration:revert`.
 
@@ -54,3 +56,4 @@ Luego regístralo en `src/app.module.ts`. Si agregaste o cambiaste entidades, ge
 - `config/env.validation.ts`: variables de entorno validadas al arrancar. Variable nueva → aquí y en `.env.example`.
 - `http/global-exception.filter.ts`: formato único de errores. Lanza excepciones de NestJS (`NotFoundException`, `ForbiddenException`…) con el mensaje en español.
 - `pagination/pagination.ts`: `PaginationQueryDto` y `paginate()` para las listas.
+- `servicio-calculo/`: el único cliente HTTP del servicio C# (`ServicioCalculoModule`) y `calcularConRespaldo()`, que usa el cálculo local si C# falla o `RANKING_MODE=local`.

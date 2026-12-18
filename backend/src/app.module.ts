@@ -7,6 +7,7 @@ import { ReputacionModule } from './modules/reputacion/reputacion.module';
 import { validarEntorno, VariablesDeEntorno } from './shared/config/env.validation';
 import { opcionesTypeorm } from './shared/database/typeorm.options';
 import { HealthController } from './shared/health/health.controller';
+import { ServicioCalculoModule } from './shared/servicio-calculo/servicio-calculo.module';
 import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
@@ -22,6 +23,8 @@ import { AuthModule } from './modules/auth/auth.module';
     CatalogosModule,
     RankingModule,
     ReputacionModule,
+    // Para GET /api/health (pregunta si el servicio C# está vivo).
+    ServicioCalculoModule,
   ],
   controllers: [HealthController],
 })

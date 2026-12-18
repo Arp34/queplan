@@ -7,7 +7,7 @@ Base de datos PostgreSQL 17. El esquema se crea **solo con migraciones** (`backe
 | `CrearCatalogos` (issue #2) | `categorias`, `zonas` e `ideal_para`, con sus datos fijos |
 | `CrearModeloMvp` (issue #3) | Todas las demás tablas del MVP |
 
-Las entidades de TypeORM están en `backend/src/modules/<módulo>/infrastructure/persistence/*.entity.ts`. En el código las propiedades van en `camelCase` y en la base de datos en `snake_case` (`costoPorPersona` ↔ `costo_por_persona`): la conversión la hace la `SnakeNamingStrategy`.
+Las entidades de TypeORM están en `backend/src/modules/<módulo>/entities/*.entity.ts`. En el código las propiedades van en `camelCase` y en la base de datos en `snake_case` (`costoPorPersona` ↔ `costo_por_persona`): la conversión la hace la `SnakeNamingStrategy`.
 
 ## Diagrama
 

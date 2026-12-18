@@ -11,7 +11,7 @@ El enunciado pide: casos o escenarios de prueba, evidencias de funcionamiento, r
 | Validación del flujo principal | Caso CP-01, ejecutado en la versión desplegada antes de la entrega |
 
 ## Tipos de prueba
-- **Unitarias**: reglas de dominio y casos de uso (Jest en el backend, xUnit en C#). Las escribe quien programa el issue.
+- **Unitarias**: reglas puras (`*.rules.ts`) y services (Jest en el backend, xUnit en C#). Las escribe quien programa el issue.
 - **E2E del backend**: flujos completos contra una base de datos de prueba (issue #30).
 - **Manuales**: los casos de abajo, en la app desplegada, con evidencia (captura).
 

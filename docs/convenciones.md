@@ -21,7 +21,7 @@
 
 - **Dominio en español, sin tildes ni ñ** en el código: `Plan`, `Parada`, `Calificacion`, `anio`. Los términos técnicos del framework van en inglés: `Controller`, `Service`, `Module`, `Dto`, `UseCase`, `Repository`.
   - Ejemplos: `PlanesController`, `CrearPlanUseCase`, `PlanRepositoryPort`, `TypeormPlanRepository`, `CrearPlanDto`.
-- Archivos TypeScript en `kebab-case`: `crear-plan.use-case.ts`, `planes.controller.ts`. Componentes React en `PascalCase`: `PlanCard.tsx`.
+- Archivos TypeScript en `kebab-case`: `planes.service.ts`, `planes.controller.ts`. Componentes React en `PascalCase`: `PlanCard.tsx`.
 - Clases C# en `PascalCase` y un archivo por clase.
 - Base de datos: tablas y columnas en `snake_case` y plural (`planes`, `paradas`, `costo_por_persona`). Se usa `SnakeNamingStrategy` (`typeorm-naming-strategies`) para no escribir los nombres a mano.
 - JSON de la API: `camelCase` (`costoPorPersona`).
@@ -49,39 +49,40 @@
 ### Códigos HTTP
 `200` OK · `201` creado · `204` borrado sin contenido · `400` datos inválidos · `401` sin sesión o token vencido · `403` sin permiso · `404` no existe · `409` duplicado (ya calificó, ya reportó, email repetido) · `429` demasiadas peticiones · `500` error interno (nunca muestra detalles internos).
 
-## 4. Backend NestJS: Clean Architecture
+## 4. Backend NestJS: arquitectura modular por capas
+
+Cada módulo es una carpeta con tres capas: **controller → service → repository** (Layered Architecture, una de las que permite el enunciado). Cambiamos de Clean Architecture el 15 dic ([decisión 17](decisiones.md)).
 
 ```
 backend/src/
 ├── main.ts
 ├── app.module.ts
 ├── shared/                  # config, base de datos, filtro de errores, guards, decoradores, paginación
+│   └── servicio-calculo/    # cliente HTTP del servicio C#, con su propio módulo (lo usan ranking y reputación)
 └── modules/
     └── planes/
-        ├── domain/          # reglas puras: sin NestJS, sin TypeORM (por ejemplo, validar el orden de las paradas)
-        ├── application/
-        │   ├── ports/       # interfaces: PlanRepositoryPort, RankingPort…
-        │   └── use-cases/   # un caso de uso por archivo: crear-plan.use-case.ts
-        ├── infrastructure/
-        │   ├── persistence/ # entidades TypeORM y repositorios que implementan los puertos
-        │   └── adapters/    # clientes HTTP (servicio C#, IA, Cloudinary)
-        ├── presentation/
-        │   ├── controllers/
-        │   └── dto/         # DTOs con class-validator y decoradores de Swagger
-        └── planes.module.ts
+        ├── planes.module.ts
+        ├── planes.controller.ts     # recibe la petición, valida con DTO y llama al service
+        ├── planes.service.ts        # lógica de negocio y permisos
+        ├── planes.repository.ts     # consultas a la base de datos (TypeORM o SQL)
+        ├── planes.rules.ts          # solo si hay reglas puras: sin NestJS ni TypeORM (fórmulas, rangos de precio)
+        ├── entities/                # *.entity.ts
+        ├── dto/                     # DTOs con class-validator y decoradores de Swagger
+        ├── clients/                 # solo si llama a un servicio externo (C# o IA)
+        └── planes.service.spec.ts
 ```
 
-Módulos: `auth`, `usuarios`, `catalogos`, `planes` (incluye paradas y fotos), `comentarios`, `calificaciones`, `reportes`, `ranking`, `reputacion`, `busqueda`.
+Módulos: `auth`, `usuarios`, `catalogos`, `planes` (incluye paradas y fotos), `comentarios`, `calificaciones`, `reportes`, `ranking`, `reputacion`, `busqueda`. El ejemplo más corto para copiar es `modules/catalogos/`.
 
 **Reglas que no se rompen:**
-1. El **controller** solo recibe, valida (DTO) y llama a **un** caso de uso. Cero lógica de negocio.
-2. El **caso de uso** no importa nada de TypeORM ni de Axios: usa **puertos** (interfaces) que se inyectan.
-3. Un módulo no usa el repositorio de otro módulo: si necesita datos, usa el puerto o el caso de uso que ese módulo exporta.
+1. El **controller** solo recibe, valida (DTO) y llama al **service**. Cero lógica de negocio y nunca toca la base de datos.
+2. El **service** tiene la lógica y no usa objetos HTTP (`Request`, `Response`, cookies): así se prueba sin levantar el servidor. El **repository** solo hace consultas.
+3. Un módulo no usa el repository de otro módulo: si necesita datos, importa ese módulo y usa el **service que exporta**. Un cliente que usan varios módulos va en `src/shared/` con su propio módulo de NestJS (por ejemplo `ServicioCalculoModule` o `CloudinaryService`).
 4. Toda entrada se valida con DTO y `class-validator`. `ValidationPipe` global con `whitelist: true` y `forbidNonWhitelisted: true`.
-5. Los permisos («solo el autor puede editar») se comprueban **en el caso de uso**, no en el frontend.
-6. Base de datos **solo con migraciones** (`synchronize: false` siempre). Una migración por cambio de esquema; **nunca** se edita una migración que ya está en `develop`: se crea otra. Las entidades van en archivos `*.entity.ts` dentro de `infrastructure/persistence` (TypeORM las busca por ese nombre) y, tras `migration:run`, `migration:generate` debe decir «No changes».
+5. Los permisos («solo el autor puede editar») se comprueban **en el service**, no en el frontend.
+6. Base de datos **solo con migraciones** (`synchronize: false` siempre). Una migración por cambio de esquema; **nunca** se edita una migración que ya está en `develop`: se crea otra. Las entidades van en archivos `*.entity.ts` dentro de `entities/` (TypeORM las busca por ese nombre) y, tras `migration:run`, `migration:generate` debe decir «No changes».
 7. Las variables de entorno se leen con `ConfigService` y se validan al arrancar: cada variable nueva se declara en `src/shared/config/env.validation.ts`. Ningún valor secreto queda escrito en el código.
-8. Tests: los casos de uso y las reglas de dominio tienen tests unitarios con Jest, usando puertos falsos (mocks). Archivo junto al código: `crear-plan.use-case.spec.ts`.
+8. Tests: los services y los `*.rules.ts` tienen tests unitarios con Jest. El service se prueba con un repository y clientes **falsos** (se le pasan objetos con los mismos métodos). Archivo junto al código: `planes.service.spec.ts`.
 9. Los scripts que también deben correr en producción (semilla, crear admin) viven en `src/seed/` y se ejecutan compilados (`node dist/seed/...`): la imagen de producción no tiene TypeScript.
 
 ## 5. Frontend React
