@@ -39,6 +39,25 @@ describe('AppRouter', () => {
     expect(screen.getAllByRole('link', { name: /quéplan/i })).toHaveLength(2)
   })
 
+  it('shows the component showcase on the development route', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockResolvedValue(
+        new Response(JSON.stringify({ message: 'No active session.' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    )
+
+    renderApp('/dev/ui')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Muestra de componentes UI' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Campos de formulario' })).toBeInTheDocument()
+  })
+
   it('redirects protected routes to login and returns after authentication', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

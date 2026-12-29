@@ -3,6 +3,7 @@ import { Link, Route, Routes, useSearchParams } from 'react-router-dom'
 import AppLayout from './AppLayout'
 import ProtectedRoute from '../features/auth/ProtectedRoute'
 import LoginPage from '../pages/auth/LoginPage'
+import UiShowcasePage from '../pages/dev/UiShowcasePage'
 import HomePage from '../pages/home/HomePage'
 
 interface PlaceholderPageProps {
@@ -59,6 +60,7 @@ function NotFoundPage() {
 function AppRouter() {
   return (
     <Routes>
+      {import.meta.env.DEV && <Route path="dev/ui" element={<UiShowcasePage />} />}
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
         <Route
