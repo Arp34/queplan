@@ -1,6 +1,3 @@
-// INFRAESTRUCTURA / PERSISTENCIA: tabla `usuarios` (reglas de negocio, secciones 1 y 8).
-// Los valores permitidos de `rol` y `nivel` se validan con CHECK en la base de datos:
-// así ni un bug en el código ni un INSERT a mano pueden guardar un valor inválido.
 import {
   Check,
   Column,
@@ -10,16 +7,12 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export const ROLES = ['usuario', 'admin'] as const;
-export type Rol = (typeof ROLES)[number];
+import { type Nivel, type Rol } from '../../domain/usuario';
 
-export const NIVELES = [
-  'nuevo-explorador',
-  'explorador-activo',
-  'guia-local',
-  'referente',
-] as const;
-export type Nivel = (typeof NIVELES)[number];
+// INFRAESTRUCTURA / PERSISTENCIA: tabla `usuarios` (reglas de negocio, secciones 1 y 8).
+// Los valores permitidos de `rol` y `nivel` se validan con CHECK en la base de datos:
+// así ni un bug en el código ni un INSERT a mano pueden guardar un valor inválido.
+// El esquema solo cambia con migraciones.
 
 @Entity('usuarios')
 @Check('CHK_usuarios_rol', `"rol" IN ('usuario', 'admin')`)
@@ -41,7 +34,7 @@ export class UsuarioEntity {
   @Column({ type: 'varchar', length: 254, unique: true })
   email!: string;
 
-  // Hash de bcrypt (60 caracteres). Nunca la contraseña en texto plano.
+  // Solo se almacena el hash de bcrypt, nunca la contraseña original.
   @Column({ type: 'varchar', length: 100 })
   passwordHash!: string;
 

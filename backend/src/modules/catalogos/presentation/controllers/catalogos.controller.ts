@@ -4,7 +4,10 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ListarCatalogoUseCase } from '../../application/use-cases/listar-catalogo.use-case';
 import { CatalogoItemResponseDto } from '../dto/catalogo-item.response.dto';
+import { Public } from '../../../../shared/auth/decorators/public.decorator';
 
+// Públicos: el feed y los filtros los usan visitantes sin sesión (reglas de negocio, sección 2).
+@Public()
 @ApiTags('catalogos')
 @Controller()
 export class CatalogosController {
