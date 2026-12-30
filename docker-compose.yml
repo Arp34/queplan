@@ -41,7 +41,7 @@ services:
       # Servicio C# de ranking (#17): dentro de Docker se llama `ranking`
       RANKING_URL: http://ranking:8080
       RANKING_API_KEY: ${RANKING_API_KEY:-}
-      RANKING_MODE: ${RANKING_MODE:-local} # pasa a http cuando el servicio #8 esté en este compose
+      RANKING_MODE: ${RANKING_MODE:-http} # si C# no responde, el backend calcula en local
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     depends_on:
