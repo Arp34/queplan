@@ -45,13 +45,14 @@ function preparar(promedio: number | null) {
 describe('ReputacionService.recalcularNiveles', () => {
   const ahora = new Date('2027-01-31T12:00:00Z');
 
-  it('calcula con m = 5 y C global, guarda el nivel y devuelve los faltantes', async () => {
+  it('calcula con m = 5 y C global, guarda el nivel y devuelve los faltantes y los contadores', async () => {
     const { calcular, guardarNiveles, service } = preparar(4.1);
     const [resultado] = await service.recalcularNiveles(['u1'], ahora);
 
     expect(calcular).toHaveBeenCalledWith({ m: 5, c: 4.1, usuarios: [activo] });
     expect(guardarNiveles).toHaveBeenCalledWith([{ id: 'u1', nivel: 'explorador-activo' }]);
     expect(resultado.siguienteNivel).toBe('guia-local');
+    expect(resultado).toMatchObject({ planesPublicados: 3, calificacionesDadas: 5 });
   });
 
   it('cuenta los reportes de los últimos 30 días y quita ids repetidos', async () => {

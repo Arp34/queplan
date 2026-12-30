@@ -1,6 +1,6 @@
 // SERVICE de reputación (#17): recalcula y guarda el nivel de unos usuarios. Se llamará cuando
 // cambie algo que los afecta: publicar un plan (#13), calificar (#15) o confirmar un reporte (#19).
-// Devuelve el resultado completo para que el perfil (#20) pueda mostrar los «faltantes».
+// Devuelve también los «faltantes» y los contadores: los muestra el perfil (#19).
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { VariablesDeEntorno } from '../../shared/config/env.validation';
@@ -8,7 +8,12 @@ import { calcularConRespaldo } from '../../shared/servicio-calculo/calcular-con-
 import { PROMEDIO_SIN_CALIFICACIONES, VOTOS_DE_CONFIANZA } from '../ranking/ranking.rules';
 import { ReputacionClient } from './clients/reputacion.client';
 import { ReputacionRepository } from './reputacion.repository';
-import { calcularReputacion, PeticionReputacion, ResultadoReputacion } from './reputacion.rules';
+import {
+  calcularReputacion,
+  PeticionReputacion,
+  ReputacionDeUsuario,
+  ResultadoReputacion,
+} from './reputacion.rules';
 
 export const USUARIOS_POR_LOTE = 1000; // máximo del contrato con C#
 export const DIAS_DE_REPORTES = 30;
@@ -26,7 +31,7 @@ export class ReputacionService {
   async recalcularNiveles(
     usuarioIds: string[],
     ahora: Date = new Date(),
-  ): Promise<ResultadoReputacion[]> {
+  ): Promise<ReputacionDeUsuario[]> {
     const ids = [...new Set(usuarioIds)];
     if (ids.length === 0) return [];
 
@@ -37,12 +42,19 @@ export class ReputacionService {
     ]);
     const c = promedio ?? PROMEDIO_SIN_CALIFICACIONES;
 
-    const resultados: ResultadoReputacion[] = [];
+    const resultados: ReputacionDeUsuario[] = [];
     for (let i = 0; i < usuarios.length; i += USUARIOS_POR_LOTE) {
       const lote = usuarios.slice(i, i + USUARIOS_POR_LOTE);
       const calculados = await this.calcular({ m: VOTOS_DE_CONFIANZA, c, usuarios: lote });
       await this.datos.guardarNiveles(calculados.map(({ id, nivel }) => ({ id, nivel })));
-      resultados.push(...calculados);
+      // Los resultados vienen en el mismo orden que el lote (el cliente de C# lo comprueba).
+      resultados.push(
+        ...calculados.map((resultado, j) => ({
+          ...resultado,
+          planesPublicados: lote[j].planesPublicados,
+          calificacionesDadas: lote[j].calificacionesDadas,
+        })),
+      );
     }
     return resultados;
   }

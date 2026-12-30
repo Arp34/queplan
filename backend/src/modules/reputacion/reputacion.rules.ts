@@ -26,6 +26,11 @@ export interface ResultadoReputacion {
   faltantes: string[];
 }
 
+// Lo que recibe quien pide un recálculo: el resultado y los contadores con los que se calculó.
+// Van aparte de ResultadoReputacion porque el contrato con C# no los devuelve.
+export type ReputacionDeUsuario = ResultadoReputacion &
+  Pick<UsuarioParaReputacion, 'planesPublicados' | 'calificacionesDadas'>;
+
 // Requisitos de cada nivel. Un requisito que no aparece no se exige en ese nivel.
 interface Requisitos {
   planes?: number;

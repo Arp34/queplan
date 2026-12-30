@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { CrearUsuario, Usuario } from './usuarios.types';
+import { CambiosPerfil, CrearUsuario, Usuario } from './usuarios.types';
 import { UsuarioEntity } from './entities/usuario.entity';
 
 @Injectable()
@@ -52,6 +52,10 @@ export class UsuariosRepository {
     refreshTokenHash: string | null,
   ): Promise<void> {
     await this.usuarios.update({ id: usuarioId }, { refreshTokenHash });
+  }
+
+  async actualizarPerfil(usuarioId: string, cambios: CambiosPerfil): Promise<void> {
+    await this.usuarios.update({ id: usuarioId }, cambios);
   }
 
   private aDominio(usuario: UsuarioEntity): Usuario {

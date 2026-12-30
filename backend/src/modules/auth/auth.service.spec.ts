@@ -39,7 +39,7 @@ describe('AuthService', () => {
 
   const datosToken = { sub: usuario.id, email: usuario.email, rol: usuario.rol };
 
-  const usuarios: Falso<UsuariosService> = {
+  const usuarios: Omit<Falso<UsuariosService>, 'perfil' | 'editarPerfil'> = {
     buscarPorEmail: jest.fn(),
     buscarPorId: jest.fn(),
     crear: jest.fn(),

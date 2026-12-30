@@ -26,6 +26,25 @@ export interface Usuario {
   actualizadoEn: Date;
 }
 
+// Lo que ve cualquiera, con o sin sesión. Nunca lleva email, rol ni hashes.
+export interface PerfilPublico {
+  id: string;
+  nombre: string;
+  bio: string | null;
+  fotoUrl: string | null;
+  nivel: Nivel;
+  siguienteNivel: Nivel | null; // null si ya es referente
+  faltantes: string[]; // lo que falta para el siguiente nivel
+  planesPublicados: number;
+  calificacionesDadas: number;
+}
+
+// Un campo ausente no se toca; `bio: null` borra la biografía.
+export interface CambiosPerfil {
+  nombre?: string;
+  bio?: string | null;
+}
+
 export interface CrearUsuario {
   nombre: string;
   email: string;
