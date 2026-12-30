@@ -1,7 +1,7 @@
 # backend
 
 API principal de QuéPlan en **NestJS 11** con arquitectura modular por capas (controller → service → repository). Es el único dueño de la base de datos.
-Reglas de estructura: [docs/convenciones.md](../docs/convenciones.md#4-backend-nestjs-clean-architecture).
+Reglas de estructura: [docs/convenciones.md](../docs/convenciones.md#4-backend-nestjs-arquitectura-modular-por-capas).
 
 ## Correrlo
 

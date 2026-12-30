@@ -68,12 +68,44 @@ describe('RankingService.recalcular', () => {
     expect(calcular).not.toHaveBeenCalled();
   });
 
-  it('dos llamadas a la vez hacen un solo cálculo', async () => {
+  it('si los datos cambian con un cálculo en curso, hace otra pasada y no se pierde el cambio', async () => {
+    const planes = [plan('a')];
+    const { calcular, guardarPuntajes, service } = preparar(planes, 4);
+    // El primer cálculo se queda esperando hasta que el test llame a `terminar`.
+    let terminar = () => {};
+    const espera = new Promise<void>((resolve) => (terminar = resolve));
+    calcular.mockImplementationOnce(async ({ planes: lote }) => {
+      await espera;
+      return lote.map((p) => ({ id: p.id, puntaje: 1, bayes: 1, novedad: 0 }));
+    });
+
+    const primera = service.recalcular(ahora);
+    await new Promise(setImmediate); // el primer cálculo ya leyó los planes (3 votos)
+    expect(calcular).toHaveBeenCalledTimes(1);
+
+    planes[0] = { ...plan('a'), votos: 4 }; // llega una calificación nueva…
+    const segunda = service.recalcular(ahora); // …y pide recalcular
+    terminar();
+    await Promise.all([primera, segunda]);
+
+    expect(calcular.mock.calls.map(([p]) => p.planes[0].votos)).toEqual([3, 4]);
+    expect(guardarPuntajes).toHaveBeenCalledTimes(2);
+  });
+
+  it('muchas llamadas durante un cálculo hacen una sola pasada más', async () => {
     const { planesPublicados, service } = preparar([plan('a')], 4);
-    await Promise.all([service.recalcular(ahora), service.recalcular(ahora)]);
-    expect(planesPublicados).toHaveBeenCalledTimes(1);
-    await service.recalcular(ahora); // terminada la primera, la siguiente sí calcula
+    await Promise.all(Array.from({ length: 5 }, () => service.recalcular(ahora)));
     expect(planesPublicados).toHaveBeenCalledTimes(2);
+    await service.recalcular(ahora); // ya no hay nada en curso: una pasada normal
+    expect(planesPublicados).toHaveBeenCalledTimes(3);
+  });
+
+  it('si un cálculo falla, avisa del error y el siguiente funciona', async () => {
+    const { planesPublicados, guardarPuntajes, service } = preparar([plan('a')], 4);
+    planesPublicados.mockRejectedValueOnce(new Error('base caída'));
+    await expect(service.recalcular(ahora)).rejects.toThrow('base caída');
+    await service.recalcular(ahora);
+    expect(guardarPuntajes).toHaveBeenCalledTimes(1);
   });
 
   it('si C# falla, calcula en local con las mismas fórmulas', async () => {
@@ -86,16 +118,23 @@ describe('RankingService.recalcular', () => {
   });
 });
 
-describe('RankingService.asegurarFrescos', () => {
+describe('RankingService.asegurarPuntajesFrescos', () => {
   it('recalcula solo si hay puntajes de hace más de 60 minutos', async () => {
     const { planesPublicados, hayPuntajesViejos, service } = preparar([plan('a')], 4);
 
-    await service.asegurarFrescos(ahora);
+    await service.asegurarPuntajesFrescos(ahora);
     expect(planesPublicados).not.toHaveBeenCalled();
     expect(hayPuntajesViejos).toHaveBeenCalledWith(new Date('2027-01-08T11:00:00Z'));
 
     hayPuntajesViejos.mockResolvedValue(true);
-    await service.asegurarFrescos(ahora);
+    await service.asegurarPuntajesFrescos(ahora);
+    expect(planesPublicados).toHaveBeenCalledTimes(1);
+  });
+
+  it('varias lecturas del feed a la vez comparten un solo cálculo', async () => {
+    const { planesPublicados, hayPuntajesViejos, service } = preparar([plan('a')], 4);
+    hayPuntajesViejos.mockResolvedValue(true);
+    await Promise.all(Array.from({ length: 5 }, () => service.asegurarPuntajesFrescos(ahora)));
     expect(planesPublicados).toHaveBeenCalledTimes(1);
   });
 });
