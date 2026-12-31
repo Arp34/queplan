@@ -17,6 +17,7 @@
   /* Estados */
   --border: #f0e7e1;
   --danger: #dc2626;
+  --overlay: rgb(0 0 0 / 50%);
 }
 
 .dark {
@@ -38,6 +39,7 @@
   /* Estados */
   --border: #3b475b;
   --danger: #f87171;
+  --overlay: rgb(0 0 0 / 50%);
 }
 
 /* Accesibilidad */

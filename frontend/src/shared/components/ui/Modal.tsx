@@ -12,7 +12,12 @@ type ModalProps = {
 function Modal({ children, isOpen, onClose, title }: ModalProps) {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
   const titleId = useId()
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!isOpen) {
@@ -26,7 +31,7 @@ function Modal({ children, isOpen, onClose, title }: ModalProps) {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.stopPropagation()
-        onClose()
+        onCloseRef.current()
         return
       }
 
@@ -66,7 +71,7 @@ function Modal({ children, isOpen, onClose, title }: ModalProps) {
         previouslyFocused.focus()
       }
     }
-  }, [isOpen, onClose])
+  }, [isOpen])
 
   if (!isOpen) {
     return null
@@ -74,7 +79,7 @@ function Modal({ children, isOpen, onClose, title }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-content/50 p-4"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-overlay p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose()

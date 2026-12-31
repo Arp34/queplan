@@ -2,15 +2,18 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import Button from './Button'
+import Input from './Input'
 import Modal from './Modal'
 
 function ModalHarness() {
   const [isOpen, setIsOpen] = useState(false)
+  const [value, setValue] = useState('')
 
   return (
     <>
       <Button onClick={() => setIsOpen(true)}>Abrir modal</Button>
       <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Modal de prueba">
+        <Input label="Nombre" onChange={(event) => setValue(event.target.value)} value={value} />
         <Button onClick={() => setIsOpen(false)}>Aceptar</Button>
       </Modal>
     </>
@@ -41,5 +44,17 @@ describe('Modal', () => {
     fireEvent.keyDown(lastButton, { key: 'Tab' })
 
     expect(closeButton).toHaveFocus()
+  })
+
+  it('keeps focus in a controlled input while typing', () => {
+    render(<ModalHarness />)
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir modal' }))
+
+    const input = screen.getByRole('textbox', { name: 'Nombre' })
+    input.focus()
+    fireEvent.change(input, { target: { value: 'A' } })
+
+    expect(input).toHaveValue('A')
+    expect(input).toHaveFocus()
   })
 })

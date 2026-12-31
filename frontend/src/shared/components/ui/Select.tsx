@@ -17,7 +17,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
     .join(' ')
 
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <label className="text-sm font-medium text-content" htmlFor={selectId}>
         {label}
       </label>

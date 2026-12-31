@@ -24,7 +24,7 @@ function ErrorState({ action, description, title }: ErrorStateProps) {
       </h2>
       <p className="m-0 max-w-prose text-content-muted">{description}</p>
       {action && (
-        <Button onClick={action.onClick} variant="secondary">
+        <Button onClick={action.onClick}>
           {action.label}
         </Button>
       )}
