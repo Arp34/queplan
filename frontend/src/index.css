@@ -11,6 +11,7 @@
   --color-accent: var(--accent);
   --color-border: var(--border);
   --color-danger: var(--danger);
+  --color-overlay: var(--overlay);
 }
 
 :root {
