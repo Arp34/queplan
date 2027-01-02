@@ -1,0 +1,16 @@
+# Caddy: sirve el frontend y reenvía /api al backend.
+# Con un dominio real (DOMINIO=3-90-1-2.sslip.io) pide y renueva solo el certificado HTTPS.
+{$DOMINIO} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy backend:3000
+	}
+
+	handle {
+		root * /srv
+		# SPA: si la ruta no es un archivo, devuelve index.html (evita el 404 al recargar)
+		try_files {path} /index.html
+		file_server
+	}
+}

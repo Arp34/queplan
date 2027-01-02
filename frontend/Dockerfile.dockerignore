@@ -1,0 +1,9 @@
+# Solo para frontend/Dockerfile (el contexto es la raíz del repo): deja pasar el frontend y el Caddyfile
+*
+!frontend/
+!deploy/Caddyfile
+frontend/node_modules
+frontend/dist
+frontend/coverage
+frontend/.env
+frontend/.env.*
