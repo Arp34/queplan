@@ -41,10 +41,10 @@ Closes #
 - [ ] Me revisé el diff completo en GitHub antes de pedir revisión
 
 ### Backend (NestJS)
-- [ ] El controller solo llama a un caso de uso; la lógica vive en `application` o `domain`
+- [ ] El controller solo llama al service; la lógica vive en el service
 - [ ] DTOs con `class-validator` y Swagger actualizado
 - [ ] Si cambió la base de datos: migración nueva (no edité una existente) y probé `migration:run` y `migration:revert`
-- [ ] Los permisos se comprueban en el caso de uso (por ejemplo: solo el autor edita)
+- [ ] Los permisos se comprueban en el service (por ejemplo: solo el autor edita)
 - [ ] Variables nuevas agregadas al `.env.example`
 
 ### Frontend (React)

@@ -1,11 +1,14 @@
 import { ConfigService } from '@nestjs/config';
 import { ModoRanking, VariablesDeEntorno } from '../config/env.validation';
+import { ServicioCalculoClient } from '../servicio-calculo/servicio-calculo.client';
 import { HealthController } from './health.controller';
 
 function controlador(modo: ModoRanking, disponible: boolean) {
   const servicio = { estaDisponible: jest.fn().mockResolvedValue(disponible) };
   const config = { get: () => modo } as unknown as ConfigService<VariablesDeEntorno, true>;
-  return { servicio, health: new HealthController(servicio, config) };
+  // Solo se finge el método que usa el controller.
+  const cliente = servicio as unknown as ServicioCalculoClient;
+  return { servicio, health: new HealthController(cliente, config) };
 }
 
 describe('HealthController', () => {

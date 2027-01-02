@@ -8,19 +8,13 @@ import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from '../app.module';
 import type { VariablesDeEntorno } from '../shared/config/env.validation';
-import {
-  USUARIO_REPOSITORY,
-  type UsuarioRepositoryPort,
-} from '../modules/usuarios/application/ports/usuario-repository.port';
-import {
-  PASSWORD_HASHER,
-  type PasswordHasherPort,
-} from '../modules/auth/application/ports/password-hasher.port';
+import { PasswordsService } from '../modules/auth/passwords.service';
+import { UsuariosService } from '../modules/usuarios/usuarios.service';
 
 const logger = new Logger('SeedAdmin');
 
 async function crearAdmin(): Promise<void> {
-  // Contexto de Nest sin servidor HTTP: reutiliza la validación del .env, el repositorio y el hasher.
+  // Contexto de Nest sin servidor HTTP: reutiliza la validación del .env y los services de usuarios y contraseñas.
   const app = await NestFactory.createApplicationContext(AppModule, {
     logger: ['error', 'warn', 'log'],
   });
@@ -29,7 +23,7 @@ async function crearAdmin(): Promise<void> {
     const config = app.get<ConfigService<VariablesDeEntorno, true>>(ConfigService);
     const email = config.get('ADMIN_EMAIL', { infer: true }).trim().toLowerCase();
 
-    const usuarios = app.get<UsuarioRepositoryPort>(USUARIO_REPOSITORY, { strict: false });
+    const usuarios = app.get(UsuariosService, { strict: false });
     const existente = await usuarios.buscarPorEmail(email);
 
     if (existente) {
@@ -41,11 +35,11 @@ async function crearAdmin(): Promise<void> {
       return;
     }
 
-    const hasher = app.get<PasswordHasherPort>(PASSWORD_HASHER, { strict: false });
+    const passwords = app.get(PasswordsService, { strict: false });
     await usuarios.crear({
       nombre: 'Administrador',
       email,
-      passwordHash: await hasher.hash(config.get('ADMIN_PASSWORD', { infer: true })),
+      passwordHash: await passwords.hash(config.get('ADMIN_PASSWORD', { infer: true })),
       rol: 'admin',
     });
 
